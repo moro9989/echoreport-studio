@@ -2,7 +2,8 @@
   "name": "echoreport-studio-whitelabel-linux",
   "version": "1.0.0",
   "description": "EchoReport Studio White-Label Public Edition (Linux AppImage & DEB)",
-  "author": "EchoReport Studio",
+  "author": "EchoReport Studio <maintainer@echoreport.studio>",
+  "homepage": "https://github.com/moro9989/echoreport-studio",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
