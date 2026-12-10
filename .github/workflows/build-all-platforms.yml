@@ -54,7 +54,7 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
+      - name: Accept Android SDK Licenses (Preinstalled SDK)
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
 
       - name: Install Capacitor & Generate Android Project
@@ -105,7 +105,7 @@ jobs:
           if-no-files-found: error
 
   android-legacy:
-    name: Android APK (Legacy Android 5.0+)
+    name: Android APK (Legacy Android 5.1+)
     if: github.event_name == 'push' || inputs.build_android
     runs-on: ubuntu-latest
     steps:
@@ -123,7 +123,7 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
+      - name: Accept Android SDK Licenses (Preinstalled SDK)
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
 
       - name: Install Capacitor & Generate Legacy Android Project
@@ -131,7 +131,7 @@ jobs:
         run: |
           npm install
           rm -rf android && npx cap add android
-          sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 21/g' android/variables.gradle || true
+          sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 22/g' android/variables.gradle || true
           npx cap sync android
 
       - name: Apply EchoReport Studio Launcher Icons
