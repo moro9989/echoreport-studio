@@ -1,0 +1,8 @@
+{
+  "appId": "org.echoreport.studio",
+  "appName": "EchoReport Studio",
+  "webDir": "../www",
+  "android": {
+    "allowMixedContent": false
+  }
+}

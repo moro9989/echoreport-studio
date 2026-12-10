@@ -1,0 +1,39 @@
+{
+  "name": "echoreport-studio-whitelabel-linux",
+  "version": "1.0.0",
+  "description": "EchoReport Studio White-Label Public Edition (Linux AppImage & DEB)",
+  "author": "EchoReport Studio",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:linux": "electron-builder --linux AppImage deb --x64"
+  },
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "org.echoreport.studio",
+    "productName": "EchoReport Studio",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "icon.png",
+      {
+        "from": "../www",
+        "to": "www"
+      }
+    ],
+    "linux": {
+      "icon": "icon.png",
+      "category": "Science;MedicalSoftware;",
+      "target": [
+        "AppImage",
+        "deb"
+      ]
+    }
+  }
+}

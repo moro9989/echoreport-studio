@@ -1,0 +1,56 @@
+{
+  "name": "echoreport-studio-whitelabel-win-legacy",
+  "version": "1.0.0",
+  "description": "EchoReport Studio White-Label Public Edition (Windows 7/8/8.1 Legacy x64 & 32-bit)",
+  "author": "EchoReport Studio",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win:legacy": "electron-builder --win nsis portable --x64 --ia32"
+  },
+  "devDependencies": {
+    "electron": "22.3.27",
+    "electron-builder": "24.13.3"
+  },
+  "build": {
+    "appId": "org.echoreport.studio.legacy",
+    "productName": "EchoReport Studio Legacy",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "icon.ico",
+      "icon.png",
+      {
+        "from": "../www",
+        "to": "www"
+      }
+    ],
+    "win": {
+      "icon": "icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64",
+            "ia32"
+          ]
+        },
+        {
+          "target": "nsis",
+          "arch": [
+            "x64",
+            "ia32"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    }
+  }
+}

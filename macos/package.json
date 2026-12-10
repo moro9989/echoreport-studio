@@ -1,0 +1,51 @@
+{
+  "name": "echoreport-studio-whitelabel-macos",
+  "version": "1.0.0",
+  "description": "EchoReport Studio White-Label Public Edition (macOS Universal)",
+  "author": "EchoReport Studio",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:mac": "electron-builder --mac dmg zip --arm64 --x64"
+  },
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "org.echoreport.studio",
+    "productName": "EchoReport Studio",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "icon.png",
+      {
+        "from": "../www",
+        "to": "www"
+      }
+    ],
+    "mac": {
+      "icon": "icon.png",
+      "category": "public.app-category.medical",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ]
+    }
+  }
+}
