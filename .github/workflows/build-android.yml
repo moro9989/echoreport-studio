@@ -55,7 +55,7 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
+      - name: Accept Android SDK Licenses (Preinstalled SDK)
         if: steps.filter.outputs.run == 'true'
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
 

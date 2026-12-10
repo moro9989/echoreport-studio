@@ -157,6 +157,9 @@
           <button type="button" data-style="hospital" class="style-btn px-2.5 py-1 rounded-md text-xs font-semibold transition bg-teal-600 text-white" data-i18n="styleHospital">Hospital</button>
           <button type="button" data-style="clinic" class="style-btn px-2.5 py-1 rounded-md text-xs font-semibold transition text-slate-300 hover:text-white" data-i18n="styleClinic">Clinic</button>
           <button type="button" data-style="egsc" class="style-btn px-2.5 py-1 rounded-md text-xs font-semibold transition text-slate-300 hover:text-white" data-i18n="styleEgsc">EgSC Unified</button>
+          <button type="button" data-style="tte1p" class="style-btn px-2.5 py-1 rounded-md text-xs font-semibold transition text-slate-300 hover:text-white" data-i18n="styleTte1p">1-Page TTE</button>
+          <button type="button" data-style="pediatric" class="style-btn px-2.5 py-1 rounded-md text-xs font-semibold transition text-slate-300 hover:text-white" data-i18n="stylePediatric">Pediatric / CHD</button>
+          <button type="button" data-style="tee" class="style-btn px-2.5 py-1 rounded-md text-xs font-semibold transition text-slate-300 hover:text-white" data-i18n="styleTee">TEE</button>
         </div>
 
         <select id="quick-template-select" class="bg-slate-800 text-slate-100 text-xs sm:text-sm rounded-lg border border-slate-700 px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-400 max-w-[180px] sm:max-w-[210px]" aria-label="Quick Load Template"></select>
@@ -308,7 +311,7 @@
 
         <!-- Card 1B: Extended Clinical & EgSC Unified Parameters (Full 2024 EEWG Consensus) -->
         <!-- Card 1A: EgSC Custom Branding (visible only in Unified EgSC style) -->
-        <div id="egsc-branding-card" data-only-styles="egsc" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div id="egsc-branding-card" data-only-styles="egsc,pediatric,tee,tte1p" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
               <i data-lucide="palette" class="w-4 h-4 text-teal-600"></i>
@@ -451,8 +454,281 @@
           </div>
         </details>
 
+        
+        
+        <!-- TEE EDITOR PANEL (Visible only in TEE style) -->
+        <div id="tee-editor-panel" data-only-styles="tee" class="hidden space-y-4">
+          <!-- Card T1: Procedural Safety, Sedation & Probe Log -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-4 py-2.5 bg-indigo-50 border-b border-indigo-200 flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-bold text-indigo-950 flex items-center gap-2">
+                <i data-lucide="shield-check" class="w-4 h-4 text-indigo-600"></i>
+                <span data-i18n="secTeeProc">TEE Procedural Log, Sedation & Probe Views (ASE 2025)</span>
+              </h2>
+              <button id="btn-tee-fill-normal" type="button" class="text-xs font-semibold text-indigo-700 hover:text-indigo-900 underline">Fill Normal TEE</button>
+            </div>
+            <div class="p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="sm:col-span-2"><label class="block font-semibold text-slate-600 mb-1">Clinical Indication</label><input data-field="tee.indication" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" /></div>
+              <div><label class="block font-semibold text-slate-600 mb-1">Image Quality</label><select data-field="tee.quality" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white"><option value="Good">Good</option><option value="Fair">Fair</option><option value="Limited">Limited</option></select></div>
+              <div><label class="block font-semibold text-slate-600 mb-1">Fasting / NPO Status</label><input data-field="tee.fasting" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" /></div>
+              <div class="sm:col-span-2"><label class="block font-semibold text-slate-600 mb-1">Consent & Esophageal Screening</label><input data-field="tee.consent" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" /></div>
+              <div><label class="block font-semibold text-slate-600 mb-1">Topical Anesthesia</label><input data-field="tee.anesthesia" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" /></div>
+              <div class="sm:col-span-2"><label class="block font-semibold text-slate-600 mb-1">IV Sedation (Agent & Total Dose)</label><input data-field="tee.sedation" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" /></div>
+              <div><label class="block font-semibold text-slate-600 mb-1">BP (mmHg) / HR (bpm)</label><div class="grid grid-cols-2 gap-1.5"><input data-field="tee.bp" type="text" placeholder="120/75" class="rounded-lg border border-slate-300 px-2 py-1.5" /><input data-field="tee.hr" type="text" placeholder="76" class="rounded-lg border border-slate-300 px-2 py-1.5" /></div></div>
+              <div><label class="block font-semibold text-slate-600 mb-1">Rhythm</label><input data-field="tee.rhythm" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" /></div>
+              <div><label class="block font-semibold text-slate-600 mb-1">SpO₂ (Baseline → Nadir)</label><input data-field="tee.spo2" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" /></div>
+              <div><label class="block font-semibold text-slate-600 mb-1">Probe Type / ID</label><input data-field="tee.probeType" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" /></div>
+              <div><label class="block font-semibold text-slate-600 mb-1">Esophageal Intubation</label><input data-field="tee.intubation" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" /></div>
+              <div><label class="block font-semibold text-slate-600 mb-1">Probe Levels (UE/ME/DE/TG/DT)</label><input data-field="tee.views" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" /></div>
+              <div class="sm:col-span-3"><label class="block font-semibold text-slate-600 mb-1">Procedural Complications</label><input data-field="tee.complications" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" /></div>
+            </div>
+          </div>
+
+          <!-- Card T2: LA, LAA, Pulmonary Veins & IAS / Bubble Study -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                <i data-lucide="scan-search" class="w-4 h-4 text-teal-600"></i>
+                <span data-i18n="secTeeLaa">LA / LAA Embolic Source & Interatrial Septum (Bubble Study)</span>
+              </h2>
+              <span id="tee-laa-vel-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">LAA Vel: 58 cm/s (Normal)</span>
+            </div>
+            <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div><label class="block font-bold text-indigo-900 mb-1">LAA Thrombus (0°–135° / 3D)</label><input data-field="tee.laaThrombus" type="text" class="w-full rounded-lg border border-indigo-300 bg-indigo-50/30 px-2.5 py-1.5 font-semibold" /></div>
+              <div><label class="block font-semibold text-slate-600 mb-1">LAA Emptying Velocity (PW Doppler, cm/s)</label><input data-field="tee.laaVel" type="text" placeholder="e.g. 58 (<40 stasis, <20 high-risk)" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-semibold" /></div>
+              <div><label class="block font-semibold text-slate-600 mb-1">LA Size & Masses</label><input data-field="tee.laSize" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" /></div>
+              <div><label class="block font-semibold text-slate-600 mb-1">Spontaneous Echo Contrast (SEC / Sludge)</label><input data-field="tee.laSec" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" /></div>
+              <div><label class="block font-semibold text-slate-600 mb-1">LAA Morphology / Ostium</label><input data-field="tee.laaMorph" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" /></div>
+              <div><label class="block font-semibold text-slate-600 mb-1">Pulmonary Veins (4 PVs & Flow)</label><input data-field="tee.pulmVeins" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" /></div>
+              <div><label class="block font-semibold text-slate-600 mb-1">IAS Morphology / Septal Aneurysm (ASA)</label><input data-field="tee.iasMorph" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" /></div>
+              <div><label class="block font-semibold text-slate-600 mb-1">PFO / ASD (Size, Tunnel & Color Shunt)</label><input data-field="tee.iasDefect" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" /></div>
+              <div><label class="block font-semibold text-slate-600 mb-1">Agitated Saline (Bubble) Study (Rest & Valsalva)</label><input data-field="tee.bubbleStudy" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" /></div>
+              <div><label class="block font-semibold text-slate-600 mb-1">ASD / PFO Rims (if applicable)</label><input data-field="tee.iasRims" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" /></div>
+            </div>
+          </div>
+
+          <!-- Card T3: Valves, Prosthetics & Infective Endocarditis -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200">
+              <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                <i data-lucide="heart-pulse" class="w-4 h-4 text-teal-600"></i>
+                <span data-i18n="secTeeValves">Valves (2D/3D), Prosthetics & Infective Endocarditis</span>
+              </h2>
+            </div>
+            <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div><label class="block font-semibold text-slate-600 mb-1">Mitral Valve (A1–A3 / P1–P3 Scallops, MR/MS)</label><input data-field="tee.mvSummary" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" /></div>
+              <div><label class="block font-semibold text-slate-600 mb-1">Aortic Valve & Root (Cusps, AS/AR)</label><input data-field="tee.avSummary" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" /></div>
+              <div><label class="block font-semibold text-slate-600 mb-1">Tricuspid / Pulmonary Valves & CIED Leads</label><input data-field="tee.tvPvSummary" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" /></div>
+              <div><label class="block font-semibold text-slate-600 mb-1">Prosthetic Valve / Paravalvular Leak (Clock-Face)</label><input data-field="tee.prostheticStatus" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" /></div>
+              <div><label class="block font-bold text-rose-900 mb-1">Endocarditis — Vegetations (Site, mm, Mobility)</label><input data-field="tee.ieVegetations" type="text" class="w-full rounded-lg border border-rose-200 bg-rose-50/30 px-2.5 py-1.5" /></div>
+              <div><label class="block font-bold text-rose-900 mb-1">Endocarditis — Abscess / Pseudoaneurysm / Perforation</label><input data-field="tee.ieComplications" type="text" class="w-full rounded-lg border border-rose-200 bg-rose-50/30 px-2.5 py-1.5" /></div>
+            </div>
+          </div>
+
+          <!-- Card T4: Chambers, Thoracic Aorta & ASE 2025 Communication -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200">
+              <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                <i data-lucide="activity" class="w-4 h-4 text-teal-600"></i>
+                <span data-i18n="secTeeAorta">Chambers, Thoracic Aorta & ASE 2025 Post-Procedure Status</span>
+              </h2>
+            </div>
+            <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div class="sm:col-span-2"><label class="block font-semibold text-slate-600 mb-1">LV / RV Size, Systolic Function & Pericardium</label><input data-field="tee.chambersFunc" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" /></div>
+              <div><label class="block font-semibold text-slate-600 mb-1">Thoracic Aorta Diameters (Root / Asc / Arch / Desc)</label><input data-field="tee.aortaDims" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" /></div>
+              <div><label class="block font-semibold text-slate-600 mb-1">Aortic Atheroma Grade (Katz I–V / >=4 mm)</label><input data-field="tee.aortaAtheroma" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" /></div>
+              <div class="sm:col-span-2"><label class="block font-semibold text-slate-600 mb-1">Acute Aortic Syndrome (Dissection Flap / IMH / PAU)</label><input data-field="tee.aortaAcute" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" /></div>
+              <div><label class="block font-semibold text-slate-600 mb-1">Comparison with Prior TTE / TEE</label><input data-field="tee.priorComparison" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" /></div>
+              <div><label class="block font-semibold text-slate-600 mb-1">Critical / Urgent Findings Communication</label><input data-field="tee.criticalComm" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" /></div>
+              <div class="sm:col-span-2"><label class="block font-semibold text-slate-600 mb-1">Post-Procedure Recovery & Discharge Status</label><input data-field="tee.recovery" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" /></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PEDIATRIC / CHD EDITOR PANEL (Visible only in Pediatric / CHD style) -->
+        <div id="pediatric-editor-panel" data-only-styles="pediatric" class="hidden space-y-4">
+          <!-- Card P1: Pediatric Anthropometrics & Vitals -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-4 py-2.5 bg-sky-50 border-b border-sky-200 flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-bold text-sky-900 flex items-center gap-2">
+                <i data-lucide="baby" class="w-4 h-4 text-sky-600"></i>
+                <span data-i18n="secPedVitals">Pediatric Anthropometrics, Vitals & Haycock BSA</span>
+              </h2>
+              <div class="flex items-center gap-2">
+                <span id="ped-bsa-badge" class="text-[11px] font-bold bg-sky-100 text-sky-800 border border-sky-200 px-2 py-0.5 rounded-full">Haycock BSA: —</span>
+                <button id="btn-ped-fill-normal" type="button" class="text-xs font-semibold text-teal-700 hover:text-teal-900 underline">Fill Normal Segmental</button>
+              </div>
+            </div>
+            <div class="p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Age Unit</label>
+                <select data-field="pediatric.ageUnit" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white">
+                  <option value="Years">Years</option>
+                  <option value="Months">Months</option>
+                  <option value="Days">Days</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Weight (kg)</label>
+                <input data-field="pediatric.weightKg" type="text" placeholder="e.g. 18" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Height / Length (cm)</label>
+                <input data-field="pediatric.heightCm" type="text" placeholder="e.g. 110" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">BSA Haycock (m²)</label>
+                <input id="ped-bsa" data-field="pediatric.bsaHaycock" type="text" placeholder="Auto" class="w-full rounded-lg border border-sky-300 bg-sky-50/50 px-2.5 py-1.5 font-bold text-sky-900" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">SpO₂ Pre-Ductal (%)</label>
+                <input data-field="pediatric.spo2Pre" type="text" placeholder="e.g. 99" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">SpO₂ Post-Ductal (%)</label>
+                <input data-field="pediatric.spo2Post" type="text" placeholder="e.g. 99" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">HR (bpm)</label>
+                <input data-field="pediatric.hr" type="text" placeholder="e.g. 96" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">BP (mmHg)</label>
+                <input data-field="pediatric.bp" type="text" placeholder="e.g. 95/60" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" />
+              </div>
+              <div class="col-span-2">
+                <label class="block font-semibold text-slate-600 mb-1">Indication / Reason for Study</label>
+                <input data-field="pediatric.indication" type="text" placeholder="e.g. Innocent murmur evaluation / Follow-up VSD" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Sedation / State</label>
+                <select data-field="pediatric.sedation" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white">
+                  <option value="Awake / Cooperative">Awake / Cooperative</option>
+                  <option value="Asleep (Natural)">Asleep (Natural)</option>
+                  <option value="Sedated">Sedated</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Echo Window</label>
+                <select data-field="pediatric.window" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white">
+                  <option value="Good">Good</option>
+                  <option value="Fair">Fair</option>
+                  <option value="Limited">Limited</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card P2: Sequential Segmental Analysis -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200">
+              <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                <i data-lucide="git-branch" class="w-4 h-4 text-teal-600"></i>
+                <span data-i18n="secPedSegmental">Sequential Segmental Analysis</span>
+              </h2>
+            </div>
+            <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Visceral / Atrial Situs</label>
+                <input data-field="pediatric.situs" type="text" placeholder="Situs Solitus, Levocardia" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Atrioventricular (AV) Connection</label>
+                <input data-field="pediatric.avConn" type="text" placeholder="AV Concordance" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Ventriculoarterial (VA) Connection</label>
+                <input data-field="pediatric.vaConn" type="text" placeholder="VA Concordance" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Systemic Venous Drainage</label>
+                <input data-field="pediatric.venousSys" type="text" placeholder="Normal SVC & IVC to RA; no LSVC" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Pulmonary Venous Drainage</label>
+                <input data-field="pediatric.venousPulm" type="text" placeholder="All 4 pulmonary veins drain unobstructed to LA" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Aortic Arch & Isthmus</label>
+                <input data-field="pediatric.arch" type="text" placeholder="Left aortic arch; normal branching; no coarctation" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-semibold text-slate-600 mb-1">Coronary Artery Origins</label>
+                <input data-field="pediatric.coronaries" type="text" placeholder="Normal proximal LCA & RCA origins from appropriate sinuses" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Card P3: Quantitative Measurements + Live Detroit Z-Scores -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                <i data-lucide="ruler" class="w-4 h-4 text-teal-600"></i>
+                <span data-i18n="secPedQuant">Quantitative Dimensions & Detroit Z-Scores (Pettersen 2008)</span>
+              </h2>
+              <button id="btn-ped-teichholz" type="button" class="text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 px-2.5 py-1 rounded-lg transition">Auto-calc FS & EF</button>
+            </div>
+            <div class="p-4 space-y-3">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2" id="ped-z-grid"></div>
+              <div class="grid grid-cols-3 gap-3 pt-2 border-t border-slate-100 text-xs">
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">LV EF (%)</label>
+                  <input data-field="pediatric.ef" type="text" placeholder="e.g. 68" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-semibold" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">LV FS (%)</label>
+                  <input data-field="pediatric.fs" type="text" placeholder="e.g. 37" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-semibold" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">TAPSE (mm)</label>
+                  <input data-field="pediatric.tapse" type="text" placeholder="e.g. 19" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-semibold" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card P4: Shunts, Valves & Hemodynamics -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200">
+              <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                <i data-lucide="activity" class="w-4 h-4 text-teal-600"></i>
+                <span data-i18n="secPedShunts">Intracardiac Shunts, Valves & Hemodynamics</span>
+              </h2>
+            </div>
+            <div class="p-4 space-y-3 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 bg-amber-50/50 border border-amber-200/70 rounded-lg p-2.5">
+                <div><label class="block font-bold text-amber-900 mb-1">IAS (PFO / ASD)</label><input data-field="pediatric.iasStatus" type="text" placeholder="Intact" class="w-full rounded border border-slate-300 bg-white px-2 py-1" /></div>
+                <div><label class="block font-semibold text-slate-600 mb-1">Size (mm)</label><input data-field="pediatric.iasSize" type="text" placeholder="—" class="w-full rounded border border-slate-300 bg-white px-2 py-1" /></div>
+                <div><label class="block font-semibold text-slate-600 mb-1">Shunt</label><input data-field="pediatric.iasShunt" type="text" placeholder="None / L-to-R" class="w-full rounded border border-slate-300 bg-white px-2 py-1" /></div>
+                <div><label class="block font-semibold text-slate-600 mb-1">Rims / Notes</label><input data-field="pediatric.iasNotes" type="text" placeholder="—" class="w-full rounded border border-slate-300 bg-white px-2 py-1" /></div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 bg-rose-50/40 border border-rose-200/70 rounded-lg p-2.5">
+                <div><label class="block font-bold text-rose-900 mb-1">IVS (VSD)</label><input data-field="pediatric.ivsStatus" type="text" placeholder="Intact" class="w-full rounded border border-slate-300 bg-white px-2 py-1" /></div>
+                <div><label class="block font-semibold text-slate-600 mb-1">Size (mm)</label><input data-field="pediatric.ivsSize" type="text" placeholder="—" class="w-full rounded border border-slate-300 bg-white px-2 py-1" /></div>
+                <div><label class="block font-semibold text-slate-600 mb-1">Shunt</label><input data-field="pediatric.ivsShunt" type="text" placeholder="None / L-to-R" class="w-full rounded border border-slate-300 bg-white px-2 py-1" /></div>
+                <div><label class="block font-semibold text-slate-600 mb-1">Peak PG (mmHg)</label><input data-field="pediatric.ivsPg" type="text" placeholder="—" class="w-full rounded border border-slate-300 bg-white px-2 py-1" /></div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 bg-sky-50/50 border border-sky-200/70 rounded-lg p-2.5">
+                <div><label class="block font-bold text-sky-900 mb-1">Ductus (PDA)</label><input data-field="pediatric.pdaStatus" type="text" placeholder="Closed" class="w-full rounded border border-slate-300 bg-white px-2 py-1" /></div>
+                <div><label class="block font-semibold text-slate-600 mb-1">Size (mm)</label><input data-field="pediatric.pdaSize" type="text" placeholder="—" class="w-full rounded border border-slate-300 bg-white px-2 py-1" /></div>
+                <div><label class="block font-semibold text-slate-600 mb-1">Shunt</label><input data-field="pediatric.pdaShunt" type="text" placeholder="None / L-to-R" class="w-full rounded border border-slate-300 bg-white px-2 py-1" /></div>
+                <div><label class="block font-semibold text-slate-600 mb-1">Sys/Dia PG (mmHg)</label><input data-field="pediatric.pdaPg" type="text" placeholder="—" class="w-full rounded border border-slate-300 bg-white px-2 py-1" /></div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-100">
+                <div><label class="block font-semibold text-slate-700 mb-1">Mitral Valve (Morph / Regurg / Mean PG)</label><input data-field="pediatric.mvSummary" type="text" placeholder="Normal leaflets; no MR; mean PG <2 mmHg" class="w-full rounded border border-slate-300 px-2 py-1" /></div>
+                <div><label class="block font-semibold text-slate-700 mb-1">Tricuspid Valve (Morph / TR / RVSP)</label><input data-field="pediatric.tvSummary" type="text" placeholder="Normal; trivial TR; Est. RVSP normal" class="w-full rounded border border-slate-300 px-2 py-1" /></div>
+                <div><label class="block font-semibold text-slate-700 mb-1">Aortic Valve & LVOT (Cusps / AR / PG)</label><input data-field="pediatric.avSummary" type="text" placeholder="Trileaflet; no AR; no LVOT obstruction (PG <10 mmHg)" class="w-full rounded border border-slate-300 px-2 py-1" /></div>
+                <div><label class="block font-semibold text-slate-700 mb-1">Pulmonary Valve & RVOT (Morph / PR / PG)</label><input data-field="pediatric.pvSummary" type="text" placeholder="Normal trileaflet; trivial PR; no RVOT/PA stenosis" class="w-full rounded border border-slate-300 px-2 py-1" /></div>
+                <div><label class="block font-semibold text-slate-700 mb-1">Biventricular Function</label><input data-field="pediatric.ventFunc" type="text" placeholder="Normal LV & RV systolic function; no RWMA" class="w-full rounded border border-slate-300 px-2 py-1" /></div>
+                <div><label class="block font-semibold text-slate-700 mb-1">IVC & Pericardium</label><input data-field="pediatric.ivcPeric" type="text" placeholder="Normal IVC (>50% collapse); no pericardial effusion" class="w-full rounded border border-slate-300 px-2 py-1" /></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Card 2: M-Mode & 2D Measurements -->
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div data-only-styles="hospital,clinic,egsc,tte1p" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
               <i data-lucide="ruler" class="w-4 h-4 text-teal-600"></i>
@@ -467,7 +743,7 @@
         </div>
 
         <!-- Card 3: Morphology -->
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div data-only-styles="hospital,clinic,egsc,tte1p" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
             <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
               <i data-lucide="heart-pulse" class="w-4 h-4 text-teal-600"></i>
@@ -479,7 +755,7 @@
         </div>
 
         <!-- Card 4: Doppler and CFM -->
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div data-only-styles="hospital,clinic,egsc,tte1p" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
               <i data-lucide="activity" class="w-4 h-4 text-teal-600"></i>
@@ -539,7 +815,7 @@
               <input id="f-conclusion-title" data-field="conclusionTitle" type="text" placeholder="e.g. Picture of hypertensive heart disease:" class="w-full rounded-lg border border-slate-300 bg-teal-50/40 px-3 py-1.5 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-teal-500 outline-none" />
             </div>
             <div class="space-y-2" id="conclusion-list"></div>
-            <div id="wrap-summary-note" data-only-styles="clinic,egsc" class="pt-3 border-t border-slate-100">
+            <div id="wrap-summary-note" data-only-styles="clinic,egsc,pediatric,tee,tte1p" class="pt-3 border-t border-slate-100">
               <label class="block text-xs font-semibold text-slate-700 mb-1" for="f-summary-note" data-i18n="lblSummaryNote">Closing Summary / Clinical Recommendation (Clinic Box Footer & EgSC Summary)</label>
               <textarea id="f-summary-note" data-field="summaryNote" rows="2" placeholder="e.g. Normal echo-Doppler findings for age and BSA" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:ring-2 focus:ring-teal-500 outline-none"></textarea>
             </div>
@@ -610,6 +886,7 @@
           <option value="Right Heart / PHTN">Right Heart / PHTN</option>
           <option value="Pericardial">Pericardial</option>
           <option value="Pediatric">Pediatric</option>
+          <option value="TEE">TEE (Transesophageal)</option>
           <option value="Custom">Custom</option>
         </select>
       </div>
@@ -842,7 +1119,7 @@
       { key: "ias", label: "IAS", normal: "Intact" },
       { key: "ivs", label: "IVS", normal: "Intact" },
       { key: "great_arteries", label: "Great vessels / arteries", normal: "Normal morphology and relations" },
-      { key: "ivc", label: "IVC diameter and collapsibility", normal: "Normal", styles: "hospital,egsc" },
+      { key: "ivc", label: "IVC diameter and collapsibility", normal: "Normal", styles: "hospital,egsc,tte1p" },
       { key: "pericardium", label: "Pericardium", normal: "Normal with no pericardial effusion" }
     ];
 
@@ -871,6 +1148,68 @@
           brandColor: "#0070c0",
           brandLogoData: ""
         },
+        pediatric: {
+          ageUnit: "Years", weightKg: "", heightCm: "", bsaHaycock: "",
+          spo2Pre: "99", spo2Post: "99", hr: "", bp: "",
+          indication: "", sedation: "Awake / Cooperative", window: "Good",
+          situs: "Situs Solitus, Levocardia",
+          avConn: "AV Concordance",
+          vaConn: "VA Concordance",
+          venousSys: "Normal SVC & IVC to RA; no LSVC",
+          venousPulm: "All 4 pulmonary veins drain unobstructed to LA",
+          arch: "Left aortic arch; normal branching; no coarctation",
+          coronaries: "Normal proximal LCA & RCA origins",
+          ivsd: "", lvidd: "", lvids: "", lvpwd: "", rvdd: "", la: "",
+          aoAnn: "", aoSov: "", aoStj: "", aoArch: "", aoIsth: "",
+          pvAnn: "", mpa: "", rpa: "", lpa: "", mvAnn: "", tvAnn: "",
+          ef: "", fs: "", tapse: "",
+          iasStatus: "Intact", iasSize: "", iasShunt: "None", iasNotes: "",
+          ivsStatus: "Intact", ivsSize: "", ivsShunt: "None", ivsPg: "",
+          pdaStatus: "Closed", pdaSize: "", pdaShunt: "None", pdaPg: "",
+          mvSummary: "Normal leaflets; no MR; no MS",
+          tvSummary: "Normal; trivial TR; normal estimated RVSP",
+          avSummary: "Trileaflet; no AR; no LVOT obstruction",
+          pvSummary: "Normal trileaflet; trivial PR; no RVOT/PA stenosis",
+          ventFunc: "Normal LV & RV systolic function; no RWMA",
+          ivcPeric: "Normal IVC (>50% collapse); no pericardial effusion"
+        },
+        tee: {
+          indication: "Rule out LAA thrombus prior to cardioversion / ablation",
+          fasting: "NPO verified (>=6 hours)",
+          consent: "Written informed consent; no esophageal contraindications",
+          anesthesia: "Topical lidocaine 10% pharyngeal spray",
+          sedation: "Midazolam 2 mg IV + Fentanyl 50 mcg IV",
+          bp: "124/76", hr: "78", rhythm: "Sinus rhythm",
+          spo2: "99% -> nadir 97% on 2L/min O2",
+          probeType: "Multiplane 2D/3D TEE Probe",
+          intubation: "Uncomplicated, atraumatic first pass",
+          views: "UE, ME, DE, TG, DT (Comprehensive 28-view protocol)",
+          quality: "Good",
+          complications: "None; procedure well tolerated",
+          recovery: "Awake, hemodynamically stable, intact gag reflex; discharged per protocol",
+          laSize: "Normal LA size; no intracavitary mass",
+          laSec: "None (Grade 0); no sludge",
+          laaThrombus: "Absent (evaluated across 0°-135° multiplane & 3D)",
+          laaVel: "58",
+          laaMorph: "Normal LAA morphology; clean pectinate muscles",
+          pulmVeins: "All 4 pulmonary veins unobstructed; normal systolic-dominant flow",
+          iasMorph: "Intact interatrial septum; no atrial septal aneurysm",
+          iasDefect: "No PFO; no ASD by 2D & color Doppler",
+          bubbleStudy: "Not performed",
+          iasRims: "—",
+          mvSummary: "Normal A1-A3 & P1-P3 scallops; no prolapse/flail; trivial MR; no MS",
+          avSummary: "Trileaflet, thin mobile cusps; no AS or AR; normal aortic root",
+          tvPvSummary: "Normal TV & PV leaflets; trivial TR; normal estimated PASP; no CIED leads",
+          prostheticStatus: "No prosthetic valves present",
+          ieVegetations: "Absent (no oscillating intracardiac masses or vegetations)",
+          ieComplications: "No perivalvular abscess, pseudoaneurysm, fistula, or leaflet perforation",
+          chambersFunc: "Normal LV & RV size and systolic function (LVEF ~60%); no RWMA; no pericardial effusion",
+          aortaDims: "Root 32 mm, Asc 33 mm, Arch 26 mm, Desc 23 mm",
+          aortaAtheroma: "Grade I (normal/minimal intimal thickening); no complex (>=4 mm) or mobile atheroma",
+          aortaAcute: "No dissection flap, intramural hematoma (IMH), or penetrating atherosclerotic ulcer (PAU)",
+          priorComparison: "No prior TEE available for direct comparison",
+          criticalComm: "Routine report; no critical/urgent alert required"
+        },
         measurements: { ao: "", la: "", pa: "", epss: "", mva: "", rvd: "", ivsd: "", edd: "", esd: "", pwd: "", fs: "", ef: "" },
         morphology: {
           la: "", lv_cavity: "", lv_mass: "", lv_motion: "",
@@ -893,6 +1232,200 @@
     // AUTHENTIC REPORT TEXT TEMPLATES (Modeled on Standard Clinical Echo Style)
     // =========================================================================
     const BUILTIN_TEMPLATES = [
+
+      {
+        id: "tpl-tee-normal-laa", name: "TEE — Normal Study / Pre-Cardioversion (LAA Clear)", category: "TEE", builtin: true, preferredStyle: "tee",
+        description: "Comprehensive 5-level TEE excluding LAA thrombus with normal LAA emptying velocity (>40 cm/s) and intact IAS.",
+        data: {
+          ...createBlankData(),
+          tee: { ...createBlankData().tee, rhythm: "Atrial fibrillation (rate-controlled)", hr: "82", laaVel: "54" },
+          conclusionTitle: "Normal Transesophageal Echocardiogram — No LAA Thrombus:",
+          conclusions: [
+            "Comprehensive 5-level TEE (UE, ME, DE, TG, DT) completed without complications.",
+            "No thrombus in the left atrium or left atrial appendage across 0°-135° multiplane and 3D views; no spontaneous echo contrast; normal LAA emptying velocity (54 cm/s).",
+            "Intact interatrial septum with no PFO or ASD; structurally and functionally normal cardiac valves with no vegetations.",
+            "Normal biventricular systolic function (LVEF ~60%); normal thoracic aorta with no complex atheroma or dissection."
+          ],
+          summaryNote: "Cleared for electrical cardioversion / catheter ablation from an LAA thrombus standpoint (continue guideline-directed anticoagulation)."
+        }
+      },
+      {
+        id: "tpl-tee-ie", name: "TEE — Infective Endocarditis (Mitral Valve Vegetation)", category: "TEE", builtin: true, preferredStyle: "tee",
+        description: "Native mitral valve infective endocarditis with mobile P2 vegetation, moderate-severe eccentric MR, and no perivalvular abscess.",
+        data: {
+          ...createBlankData(),
+          tee: {
+            ...createBlankData().tee,
+            indication: "Fever, positive blood cultures (S. aureus) — rule out infective endocarditis",
+            mvSummary: "Mobile vegetation attached to atrial surface of P2 scallop; moderate-to-severe eccentric anteriorly directed MR (VC 0.62 cm, systolic PV blunting)",
+            ieVegetations: "Present: mobile 13 x 6 mm oscillating vegetation on atrial aspect of MV P2 scallop",
+            ieComplications: "No perivalvular abscess, pseudoaneurysm, intracardiac fistula, or leaflet perforation",
+            criticalComm: "Critical finding communicated immediately to attending cardiology / ID & cardiothoracic surgery team"
+          },
+          conclusionTitle: "Native Mitral Valve Infective Endocarditis (P2 Vegetation):",
+          conclusions: [
+            "Mobile 13 x 6 mm oscillating vegetation on the atrial aspect of the mitral valve P2 scallop, highly consistent with infective endocarditis.",
+            "Moderate-to-severe eccentric mitral regurgitation (vena contracta 0.62 cm) without leaflet perforation or perivalvular abscess.",
+            "Aortic, tricuspid, and pulmonary valves free of vegetations; no LAA thrombus; preserved LV systolic function (LVEF ~60%)."
+          ],
+          summaryNote: "Urgent Heart Team / Endocarditis Team review recommended (vegetation >10 mm with significant MR); continue targeted IV antibiotics and monitor for embolic/surgical indications."
+        }
+      },
+      {
+        id: "tpl-tee-pfo", name: "TEE — Cryptogenic Stroke / PFO with Positive Bubble Study", category: "TEE", builtin: true, preferredStyle: "tee",
+        description: "Embolic stroke workup showing high-risk PFO with atrial septal aneurysm and early right-to-left shunt on agitated saline.",
+        data: {
+          ...createBlankData(),
+          tee: {
+            ...createBlankData().tee,
+            indication: "Cryptogenic ischemic stroke — evaluate cardioembolic source & PFO",
+            iasMorph: "Atrial septal aneurysm (ASA) with 14 mm excursion into RA/LA",
+            iasDefect: "Patent foramen ovale (PFO): tunnel length 10 mm, maximal separation 3.2 mm",
+            bubbleStudy: "Positive: >20 microbubbles crossing into LA within 3 cardiac cycles after Valsalva release (large early R-to-L shunt)",
+            iasRims: "Adequate aortic (8 mm) and superior/inferior rims for percutaneous PFO occluder"
+          },
+          conclusionTitle: "High-Risk Patent Foramen Ovale (PFO) with Atrial Septal Aneurysm:",
+          conclusions: [
+            "Patent foramen ovale (tunnel 10 mm, separation 3.2 mm) associated with an atrial septal aneurysm (14 mm excursion).",
+            "Positive agitated saline contrast study demonstrating a large early right-to-left shunt (>20 bubbles within 3 beats on Valsalva).",
+            "No LA/LAA thrombus (LAA velocity 58 cm/s); no valvular vegetations; no complex (>=4 mm) aortic arch atheroma."
+          ],
+          summaryNote: "High-risk PFO morphology (ASA + large shunt) in cryptogenic stroke; recommend multidisciplinary Neuro-Cardiology Heart Team evaluation for percutaneous PFO closure."
+        }
+      },
+      {
+        id: "tpl-tee-pvl", name: "TEE — Prosthetic Mitral Valve Paravalvular Leak (PVL)", category: "TEE", builtin: true, preferredStyle: "tee",
+        description: "Mechanical bileaflet mitral prosthesis with normal leaflet opening and moderate-severe posteromedial paravalvular leak (4-5 o'clock).",
+        data: {
+          ...createBlankData(),
+          tee: {
+            ...createBlankData().tee,
+            indication: "Hemolytic anemia & exertional dyspnea — evaluate mechanical mitral prosthesis",
+            mvSummary: "Mechanical bileaflet mitral prosthesis: normal crisp leaflet excursion (mean PG 4 mmHg); moderate-severe paravalvular regurgitation jet",
+            prostheticStatus: "Mechanical bileaflet MV prosthesis; stable sewing ring (no rocking); crescentic 6 x 3 mm paravalvular leak at 4-5 o'clock (posteromedial, surgeon's view); no pannus/thrombus",
+            pulmVeins: "Systolic flow reversal in right upper pulmonary vein consistent with significant PVL"
+          },
+          conclusionTitle: "Mechanical Mitral Prosthesis with Moderate-to-Severe Paravalvular Leak:",
+          conclusions: [
+            "Well-seated mechanical bileaflet mitral prosthesis with normal occluder leaflet motion (mean gradient 4 mmHg) and no thrombus or vegetation.",
+            "Moderate-to-severe crescentic paravalvular leak (6 x 3 mm) localized to the 4-5 o'clock posteromedial position (3D surgeon's view) with right upper pulmonary vein systolic reversal.",
+            "No sewing ring dehiscence/rocking; no LAA thrombus; preserved LV systolic function."
+          ],
+          summaryNote: "Symptomatic posteromedial mitral PVL amenable to Heart Team evaluation for transcatheter paravalvular leak closure."
+        }
+      },
+
+      {
+        id: "tpl-ped-normal", name: "Pediatric — Normal Heart (Segmental + Z-Scores)", category: "Pediatric", builtin: true, preferredStyle: "pediatric",
+        description: "Complete normal pediatric transthoracic echo with situs solitus, concordant connections, and normal Detroit Z-scores.",
+        data: {
+          ...createBlankData(),
+          patient: { ...createBlankData().patient, age: "6", sex: "Male" },
+          pediatric: {
+            ...createBlankData().pediatric,
+            ageUnit: "Years", weightKg: "21", heightCm: "116", bsaHaycock: "0.82",
+            spo2Pre: "99", spo2Post: "99", hr: "92", bp: "96/60",
+            indication: "Evaluation of innocent systolic murmur",
+            ivsd: "5.8", lvidd: "36.0", lvids: "22.5", lvpwd: "5.6", rvdd: "13.5", la: "23.0",
+            aoAnn: "14.2", aoSov: "19.5", aoStj: "15.8", aoArch: "14.0", aoIsth: "11.5",
+            pvAnn: "16.5", mpa: "17.2", rpa: "10.2", lpa: "9.8", mvAnn: "21.0", tvAnn: "22.5",
+            ef: "68", fs: "38", tapse: "19"
+          },
+          conclusionTitle: "Normal Pediatric Echocardiogram:",
+          conclusions: [
+            "Normal segmental cardiac anatomy: situs solitus, levocardia, AV and VA concordance.",
+            "Normal systemic and pulmonary venous connections; left aortic arch with no coarctation.",
+            "Intact interatrial and interventricular septa; no patent ductus arteriosus.",
+            "Normal chamber dimensions and great vessel diameters for BSA (all Z-scores within -2.0 to +2.0).",
+            "Good biventricular systolic function (LV EF 68%, FS 38%); structurally and functionally normal valves."
+          ],
+          summaryNote: "Structurally and functionally normal heart for age and BSA. Reassurance; no routine cardiology follow-up required."
+        }
+      },
+      {
+        id: "tpl-ped-vsd", name: "Pediatric — Small Perimembranous VSD (Restrictive)", category: "Pediatric", builtin: true, preferredStyle: "pediatric",
+        description: "Restrictive perimembranous VSD with high-velocity L-to-R shunt, normal PA pressure, and mild/no LV volume load.",
+        data: {
+          ...createBlankData(),
+          patient: { ...createBlankData().patient, age: "3", sex: "Female" },
+          pediatric: {
+            ...createBlankData().pediatric,
+            ageUnit: "Years", weightKg: "14", heightCm: "95", bsaHaycock: "0.61",
+            spo2Pre: "99", spo2Post: "99", hr: "106", bp: "90/56",
+            indication: "Harsh pansystolic murmur at left lower sternal border",
+            ivsd: "5.2", lvidd: "33.5", lvids: "20.5", lvpwd: "5.0", rvdd: "12.0", la: "21.5",
+            aoAnn: "12.4", aoSov: "17.0", aoStj: "13.8", aoArch: "12.2", aoIsth: "9.8",
+            pvAnn: "14.5", mpa: "15.2", rpa: "8.8", lpa: "8.6", mvAnn: "18.8", tvAnn: "20.0",
+            ef: "70", fs: "39", tapse: "17",
+            ivsStatus: "Perimembranous VSD", ivsSize: "3.5", ivsShunt: "Left-to-Right (Restrictive)", ivsPg: "76",
+            avSummary: "Trileaflet; no aortic cusp prolapse or AR; no LVOT obstruction"
+          },
+          conclusionTitle: "Small Restrictive Perimembranous VSD:",
+          conclusions: [
+            "Situs solitus, levocardia, AV and VA concordance with normal venous connections.",
+            "Small restrictive perimembranous VSD measuring 3.5 mm with left-to-right shunt (peak systolic PG = 76 mmHg, indicating normal RV/PA systolic pressure).",
+            "No aortic valve cusp prolapse and no aortic regurgitation; intact IAS and no PDA.",
+            "Normal LV dimensions and systolic function (EF 70%, FS 39%); normal great artery Z-scores."
+          ],
+          summaryNote: "Hemodynamically insignificant restrictive perimembranous VSD. Recommend clinical & echo follow-up in 12 months to monitor for spontaneous closure and exclude aortic cusp prolapse."
+        }
+      },
+      {
+        id: "tpl-ped-asd", name: "Pediatric — Secundum ASD (Left-to-Right Shunt)", category: "Pediatric", builtin: true, preferredStyle: "pediatric",
+        description: "Moderate ostium secundum ASD with left-to-right shunt, mild RV volume overload, and adequate rims.",
+        data: {
+          ...createBlankData(),
+          patient: { ...createBlankData().patient, age: "5", sex: "Female" },
+          pediatric: {
+            ...createBlankData().pediatric,
+            ageUnit: "Years", weightKg: "18", heightCm: "108", bsaHaycock: "0.73",
+            spo2Pre: "99", spo2Post: "99", hr: "98", bp: "94/58",
+            indication: "Fixed split S2 and systolic ejection murmur at ULSB",
+            ivsd: "5.5", lvidd: "34.0", lvids: "21.0", lvpwd: "5.4", rvdd: "21.0", la: "21.5",
+            aoAnn: "13.2", aoSov: "18.2", aoStj: "14.8", aoArch: "13.0", aoIsth: "10.6",
+            pvAnn: "17.8", mpa: "19.5", rpa: "11.0", lpa: "10.8", mvAnn: "19.8", tvAnn: "24.8",
+            ef: "67", fs: "38", tapse: "21",
+            iasStatus: "Ostium Secundum ASD", iasSize: "11.0", iasShunt: "Left-to-Right", iasNotes: "Adequate IVC/SVC/AV rims; retro-aortic rim 6 mm",
+            tvSummary: "Normal leaflets; mild TR (Vmax 2.3 m/s); Est. RVSP ~26 mmHg",
+            pvSummary: "Normal trileaflet; mild flow acceleration across RVOT (PG 14 mmHg), no true PS"
+          },
+          conclusionTitle: "Moderate Ostium Secundum ASD with Right Heart Volume Overload:",
+          conclusions: [
+            "Situs solitus, AV and VA concordance; all 4 pulmonary veins drain normally to the left atrium.",
+            "Moderate ostium secundum ASD measuring 11 mm with continuous left-to-right shunt and adequate circumferential rims (retro-aortic rim 6 mm).",
+            "Mild right atrial and right ventricular dilation (RVDd Z-score elevated) with preserved RV and LV systolic function.",
+            "Normal estimated pulmonary artery systolic pressure; intact IVS and closed ductus."
+          ],
+          summaryNote: "Hemodynamically significant secundum ASD with adequate rims; suitable candidate for elective transcatheter device closure."
+        }
+      },
+      {
+        id: "tpl-ped-pda", name: "Pediatric — Patent Ductus Arteriosus (PDA)", category: "Pediatric", builtin: true, preferredStyle: "pediatric",
+        description: "Small-to-moderate PDA with continuous left-to-right shunt and mild LA/LV volume load.",
+        data: {
+          ...createBlankData(),
+          patient: { ...createBlankData().patient, age: "14", sex: "Male" },
+          pediatric: {
+            ...createBlankData().pediatric,
+            ageUnit: "Months", weightKg: "10", heightCm: "77", bsaHaycock: "0.45",
+            spo2Pre: "99", spo2Post: "99", hr: "122", bp: "88/46",
+            indication: "Continuous machinery murmur at left infraclavicular area",
+            ivsd: "4.6", lvidd: "31.5", lvids: "19.0", lvpwd: "4.5", rvdd: "11.0", la: "21.0",
+            aoAnn: "11.0", aoSov: "15.2", aoStj: "12.4", aoArch: "11.0", aoIsth: "8.8",
+            pvAnn: "13.0", mpa: "14.2", rpa: "7.8", lpa: "7.6", mvAnn: "16.5", tvAnn: "17.5",
+            ef: "71", fs: "40", tapse: "15",
+            pdaStatus: "Patent (PDA)", pdaSize: "2.8", pdaShunt: "Continuous Left-to-Right", pdaPg: "64 / 28"
+          },
+          conclusionTitle: "Small-to-Moderate Patent Ductus Arteriosus (PDA):",
+          conclusions: [
+            "Situs solitus, AV and VA concordance; normal venous drainage and left aortic arch without coarctation.",
+            "Patent ductus arteriosus measuring 2.8 mm at the pulmonary end with continuous left-to-right shunt (systolic/diastolic PG 64/28 mmHg).",
+            "Mild left atrial and left ventricular volume loading with hyperdynamic LV systolic function (EF 71%, FS 40%).",
+            "Intact IAS and IVS; normal pulmonary artery pressure."
+          ],
+          summaryNote: "Audible PDA with mild left heart volume overload; recommend pediatric cardiology evaluation for elective transcatheter PDA device closure."
+        }
+      },
       {
         id: "tpl-blank",
         name: "Blank Template",
@@ -1299,6 +1832,17 @@
         styleHospital: "Hospital",
         styleClinic: "Clinic",
         styleEgsc: "EgSC Unified",
+        stylePediatric: "Pediatric / CHD",
+        styleTee: "TEE",
+        styleTte1p: "1-Page TTE",
+        secTeeProc: "TEE Procedural Log, Sedation & Probe Views (ASE 2025)",
+        secTeeLaa: "LA / LAA Embolic Source & Interatrial Septum (Bubble Study)",
+        secTeeValves: "Valves (2D/3D), Prosthetics & Infective Endocarditis",
+        secTeeAorta: "Chambers, Thoracic Aorta & ASE 2025 Post-Procedure Status",
+        secPedVitals: "Pediatric Anthropometrics, Vitals & Haycock BSA",
+        secPedSegmental: "Sequential Segmental Analysis",
+        secPedQuant: "Quantitative Dimensions & Detroit Z-Scores (Pettersen 2008)",
+        secPedShunts: "Intracardiac Shunts, Valves & Hemodynamics",
         saveAsTemplate: "Save Template",
         exportWord: "Word",
         generateWordPdf: "Generate Word/PDF",
@@ -1362,6 +1906,17 @@
         styleHospital: "المستشفى",
         styleClinic: "العيادة الخاصة",
         styleEgsc: "EgSC الموحد",
+        stylePediatric: "أطفال وعيوب خلقية",
+        styleTee: "منظار TEE",
+        styleTte1p: "إيكو صفحة واحدة",
+        secTeeProc: "بيانات إجراء المنظار والتخدير ومستويات الفحص (ASE 2025)",
+        secTeeLaa: "الأذين الأيسر والزائدة الأذينية (LAA) والحاجز الأذيني",
+        secTeeValves: "الصمامات والصمامات الصناعية والالتهاب الشغافي",
+        secTeeAorta: "وظائف البطينين والشريان الأورطي الصدري وما بعد الإجراء",
+        secPedVitals: "القياسات الجسمية للأطفال ومساحة الجسم (Haycock BSA)",
+        secPedSegmental: "التحليل التتابعي التكويني للقلب (Segmental Analysis)",
+        secPedQuant: "القياسات الكمية ومعاملات Z-Score (Pettersen 2008)",
+        secPedShunts: "التحويلات الدموية (ASD / VSD / PDA) والصمامات",
         saveAsTemplate: "حفظ كقالب",
         exportWord: "وورد",
         generateWordPdf: "إنشاء Word / PDF",
@@ -1924,7 +2479,108 @@
         (chips.length ? chips.join("") : `<span class="text-slate-500">All entered valve gradients &amp; pressures within normal reference cutoffs.</span>`);
     }
 
+
+    // =========================================================================
+    // PEDIATRIC / CHD ENGINE: Haycock BSA + Pettersen (JASE 2008) Detroit Z-Scores
+    // =========================================================================
+    const PETTERSEN_Z_COEFFS = {
+      ivsd:   { label: "IVSd (mm)",              group: "Left Ventricle & LA", b0: -1.242, b1: 1.272, b2: -0.762, b3: 0.208, mse: 0.046 },
+      lvidd:  { label: "LVIDd (mm)",             group: "Left Ventricle & LA", b0:  0.105, b1: 2.859, b2: -2.119, b3: 0.552, mse: 0.010 },
+      lvids:  { label: "LVIDs (mm)",             group: "Left Ventricle & LA", b0: -0.371, b1: 2.833, b2: -2.081, b3: 0.538, mse: 0.016 },
+      lvpwd:  { label: "LVPWd (mm)",             group: "Left Ventricle & LA", b0: -1.586, b1: 1.849, b2: -1.188, b3: 0.313, mse: 0.037 },
+      rvdd:   { label: "RVDd (mm)",              group: "Left Ventricle & LA", b0: -0.317, b1: 1.850, b2: -1.274, b3: 0.335, mse: 0.058 },
+      la:     { label: "Left Atrium AP (mm)",    group: "Left Ventricle & LA", b0: -0.208, b1: 2.164, b2: -1.597, b3: 0.429, mse: 0.020 },
+      aoAnn:  { label: "Aortic Valve Annulus",   group: "Aorta & Arch",        b0: -0.874, b1: 2.708, b2: -1.841, b3: 0.452, mse: 0.010 },
+      aoSov:  { label: "Sinuses of Valsalva",    group: "Aorta & Arch",        b0: -0.500, b1: 2.537, b2: -1.707, b3: 0.420, mse: 0.012 },
+      aoStj:  { label: "Sinotubular Junction",   group: "Aorta & Arch",        b0: -0.759, b1: 2.643, b2: -1.797, b3: 0.442, mse: 0.018 },
+      aoArch: { label: "Transverse Aortic Arch", group: "Aorta & Arch",        b0: -0.790, b1: 3.020, b2: -2.484, b3: 0.712, mse: 0.023 },
+      aoIsth: { label: "Aortic Isthmus",         group: "Aorta & Arch",        b0: -1.072, b1: 2.539, b2: -1.627, b3: 0.368, mse: 0.027 },
+      pvAnn:  { label: "Pulmonary Valve Annulus",group: "Pulmonary Arteries",  b0: -0.761, b1: 2.774, b2: -1.808, b3: 0.436, mse: 0.023 },
+      mpa:    { label: "Main Pulmonary Artery",  group: "Pulmonary Arteries",  b0: -0.707, b1: 2.746, b2: -1.807, b3: 0.424, mse: 0.024 },
+      rpa:    { label: "Right Pulmonary Artery", group: "Pulmonary Arteries",  b0: -1.360, b1: 3.394, b2: -2.508, b3: 0.660, mse: 0.027 },
+      lpa:    { label: "Left Pulmonary Artery",  group: "Pulmonary Arteries",  b0: -1.348, b1: 2.884, b2: -1.954, b3: 0.466, mse: 0.028 },
+      mvAnn:  { label: "Mitral Valve Annulus",   group: "AV Valves",           b0: -0.271, b1: 2.446, b2: -1.700, b3: 0.425, mse: 0.022 },
+      tvAnn:  { label: "Tricuspid Valve Annulus",group: "AV Valves",           b0: -0.164, b1: 2.341, b2: -1.596, b3: 0.387, mse: 0.036 }
+    };
+
+    function calcHaycockBSA(weightKg, heightCm) {
+      const w = parseFloat(weightKg), h = parseFloat(heightCm);
+      if (isNaN(w) || isNaN(h) || w <= 0 || h <= 0) return null;
+      return 0.024265 * Math.pow(w, 0.5378) * Math.pow(h, 0.3964);
+    }
+
+    function calcDetroitZ(key, valMm, bsa) {
+      const cfg = PETTERSEN_Z_COEFFS[key];
+      const b = parseFloat(bsa);
+      if (!cfg || isNaN(b) || b <= 0) return { meanMm: null, lowMm: null, highMm: null, z: null };
+      const meanY = cfg.b0 + cfg.b1 * b + cfg.b2 * b * b + cfg.b3 * b * b * b;
+      const sd = Math.sqrt(cfg.mse);
+      const meanMm = Math.exp(meanY) * 10;
+      const lowMm  = Math.exp(meanY - 2 * sd) * 10;
+      const highMm = Math.exp(meanY + 2 * sd) * 10;
+      const v = parseFloat(valMm);
+      if (isNaN(v) || v <= 0) return { meanMm, lowMm, highMm, z: null };
+      const z = (Math.log(v / 10) - meanY) / sd;
+      return { meanMm, lowMm, highMm, z };
+    }
+
+    function ensurePediatric() {
+      if (!state.current.pediatric) state.current.pediatric = createBlankData().pediatric;
+      return state.current.pediatric;
+    }
+
+    function buildPediatricMeasurementsUI() {
+      const grid = document.getElementById("ped-z-grid");
+      if (!grid) return;
+      grid.innerHTML = Object.entries(PETTERSEN_Z_COEFFS).map(([key, cfg]) => `
+        <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
+          <div class="min-w-0 flex-1">
+            <label class="block text-[11px] font-semibold text-slate-700 truncate" for="ped-${key}">${cfg.label}</label>
+            <span id="ped-exp-${key}" class="block text-[10px] text-slate-400">Mean: —</span>
+          </div>
+          <input id="ped-${key}" data-field="pediatric.${key}" type="text" placeholder="mm" class="w-16 text-center rounded border border-slate-300 bg-white px-1.5 py-1 text-xs font-semibold focus:ring-2 focus:ring-teal-500 outline-none" />
+          <span id="ped-z-${key}" class="w-14 text-center text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">—</span>
+        </div>
+      `).join("");
+    }
+
+    function updatePediatricMetrics() {
+      const ped = ensurePediatric();
+      const bsaNum = calcHaycockBSA(ped.weightKg, ped.heightCm);
+      if (bsaNum) {
+        ped.bsaHaycock = bsaNum.toFixed(2);
+        const el = document.getElementById("ped-bsa");
+        if (el) el.value = ped.bsaHaycock;
+      }
+      const bsaVal = parseFloat(ped.bsaHaycock);
+      const badge = document.getElementById("ped-bsa-badge");
+      if (badge) badge.textContent = !isNaN(bsaVal) && bsaVal > 0 ? `Haycock BSA: ${bsaVal.toFixed(2)} m²` : "Haycock BSA: —";
+
+      Object.keys(PETTERSEN_Z_COEFFS).forEach(key => {
+        const res = calcDetroitZ(key, ped[key], bsaVal);
+        const expEl = document.getElementById(`ped-exp-${key}`);
+        const zEl   = document.getElementById(`ped-z-${key}`);
+        if (expEl) {
+          expEl.textContent = res.meanMm ? `Mean ${res.meanMm.toFixed(1)} (${res.lowMm.toFixed(1)}–${res.highMm.toFixed(1)})` : "Enter W & H";
+        }
+        if (zEl) {
+          if (res.z !== null) {
+            const zStr = (res.z >= 0 ? "+" : "") + res.z.toFixed(2);
+            const abn = Math.abs(res.z) > 2.0;
+            zEl.textContent = `Z ${zStr}`;
+            zEl.className = "w-14 text-center text-[11px] font-bold px-1.5 py-0.5 rounded " +
+              (abn ? "bg-rose-100 text-rose-700 border border-rose-300" : "bg-emerald-50 text-emerald-700 border border-emerald-200");
+          } else {
+            zEl.textContent = "—";
+            zEl.className = "w-14 text-center text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500";
+          }
+        }
+      });
+    }
+
     function updateDerivedMetrics() {
+      updatePediatricMetrics();
+      updateTeeMetrics();
       const h = parseFloat(state.current.egsc.height);
       const w = parseFloat(state.current.egsc.weight);
       if (!isNaN(h) && !isNaN(w) && h > 0 && w > 0) {
@@ -2642,9 +3298,716 @@
       return pageA + pageB;
     }
 
+
+    function generatePediatricHTML() {
+      const p = state.current.patient, e = state.current.egsc, ped = ensurePediatric();
+      const conc = state.current.conclusions.filter(c => c.trim().length > 0);
+      const titleLine = state.current.conclusionTitle || "";
+      const summaryLine = state.current.summaryNote || "";
+      const bsaNum = calcHaycockBSA(ped.weightKg, ped.heightCm) || parseFloat(ped.bsaHaycock);
+      const bsaStr = bsaNum && !isNaN(bsaNum) ? bsaNum.toFixed(2) : (ped.bsaHaycock || "—");
+      const accent = e.brandColor || "#0369a1";
+      const logoSrc = e.brandLogoData || HOSPITAL_LOGO_SRC;
+      const dateStr = `${p.day || "__"} / ${p.month || "__"} / ${p.year || "____"}`;
+      const ageStr = p.age ? `${p.age} ${ped.ageUnit || "Years"}` : "—";
+
+      const zRows = Object.entries(PETTERSEN_Z_COEFFS).map(([key, cfg]) => {
+        const val = ped[key] || "";
+        const res = calcDetroitZ(key, val, bsaNum);
+        const expStr = res.meanMm ? `${res.meanMm.toFixed(1)} (${res.lowMm.toFixed(1)}–${res.highMm.toFixed(1)})` : "—";
+        let zCell = "—", zStyle = "color:#475569;";
+        if (res.z !== null) {
+          const abn = Math.abs(res.z) > 2.0;
+          zCell = `${res.z >= 0 ? "+" : ""}${res.z.toFixed(2)}${abn ? "*" : ""}`;
+          zStyle = abn ? "color:#b91c1c;font-weight:700;background:#fef2f2;" : "color:#0f766e;font-weight:700;";
+        }
+        return `<tr>
+          <td style="padding:2px 6px;border:1px solid #cbd5e1;font-weight:600;color:#0f172a;">${cfg.label}</td>
+          <td style="padding:2px 6px;border:1px solid #cbd5e1;text-align:center;font-weight:700;">${escapeHtml(val || "—")}</td>
+          <td style="padding:2px 6px;border:1px solid #cbd5e1;text-align:center;color:#334155;">${expStr}</td>
+          <td style="padding:2px 6px;border:1px solid #cbd5e1;text-align:center;${zStyle}">${zCell}</td>
+        </tr>`;
+      }).join("");
+
+      const hdr = `
+        <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2.5px solid ${accent};padding-bottom:6px;margin-bottom:7px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <img src="${logoSrc}" alt="Logo" style="width:46px;height:46px;object-fit:contain;border-radius:6px;" />
+            <div>
+              <div style="font-family:Arial,sans-serif;font-size:14.5px;font-weight:800;color:${accent};line-height:1.15;">Pediatric &amp; Congenital Echocardiography Report</div>
+              <div style="font-family:Arial,sans-serif;font-size:10.5px;font-weight:600;color:#334155;">${escapeHtml(e.brandTitle || "Cardiology & Echocardiography Clinic")}</div>
+            </div>
+          </div>
+          <div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;font-size:10.5px;font-weight:700;color:#1f3864;text-align:right;line-height:1.3;">
+            تقرير موجات صوتية على القلب للأطفال<br/>وحدة أمراض القلب والعيوب الخلقية
+          </div>
+        </div>`;
+
+      return `
+        <div class="report-sheet egsc-sheet" style="padding:18px 24px;border:2px solid #1f3864;font-family:Arial,sans-serif;">
+          <div class="report-content">
+            ${hdr}
+            <!-- Patient & Pediatric Anthropometrics -->
+            <table style="width:100%;border-collapse:collapse;font-size:10.5px;margin-bottom:7px;background:#f8fafc;">
+              <tr>
+                <td style="padding:3px 6px;border:1px solid #cbd5e1;"><strong>Name:</strong> ${escapeHtml(p.name || "—")}</td>
+                <td style="padding:3px 6px;border:1px solid #cbd5e1;"><strong>Age:</strong> ${escapeHtml(ageStr)}</td>
+                <td style="padding:3px 6px;border:1px solid #cbd5e1;"><strong>Sex:</strong> ${escapeHtml(p.sex || "—")}</td>
+                <td style="padding:3px 6px;border:1px solid #cbd5e1;"><strong>Date:</strong> ${dateStr}</td>
+              </tr>
+              <tr>
+                <td style="padding:3px 6px;border:1px solid #cbd5e1;"><strong>Weight:</strong> ${escapeHtml(ped.weightKg || "—")} kg &nbsp;|&nbsp; <strong>Height:</strong> ${escapeHtml(ped.heightCm || "—")} cm</td>
+                <td style="padding:3px 6px;border:1px solid #cbd5e1;background:#eff6ff;color:#1e3a8a;"><strong>BSA (Haycock):</strong> ${escapeHtml(bsaStr)} m²</td>
+                <td style="padding:3px 6px;border:1px solid #cbd5e1;"><strong>HR:</strong> ${escapeHtml(ped.hr || "—")} bpm &nbsp;|&nbsp; <strong>BP:</strong> ${escapeHtml(ped.bp || "—")}</td>
+                <td style="padding:3px 6px;border:1px solid #cbd5e1;"><strong>SpO₂:</strong> ${escapeHtml(ped.spo2Pre || "—")}% / ${escapeHtml(ped.spo2Post || "—")}%</td>
+              </tr>
+              <tr>
+                <td colspan="2" style="padding:3px 6px;border:1px solid #cbd5e1;"><strong>Indication:</strong> ${escapeHtml(ped.indication || "—")}</td>
+                <td style="padding:3px 6px;border:1px solid #cbd5e1;"><strong>State / Window:</strong> ${escapeHtml(ped.sedation || "Awake")} · ${escapeHtml(ped.window || "Good")}</td>
+                <td style="padding:3px 6px;border:1px solid #cbd5e1;"><strong>Ref. Dr:</strong> ${escapeHtml(p.referral || "—")}</td>
+              </tr>
+            </table>
+
+            <!-- 1. Sequential Segmental Analysis -->
+            <div style="font-size:11px;font-weight:800;color:#ffffff;background:#1f3864;padding:3px 8px;letter-spacing:0.3px;">1. SEQUENTIAL SEGMENTAL ANALYSIS</div>
+            <table style="width:100%;border-collapse:collapse;font-size:10.3px;margin-bottom:8px;">
+              <tr>
+                <td style="width:33%;padding:3px 6px;border:1px solid #cbd5e1;"><strong>Situs:</strong> ${escapeHtml(ped.situs || "Situs Solitus, Levocardia")}</td>
+                <td style="width:33%;padding:3px 6px;border:1px solid #cbd5e1;"><strong>AV Connection:</strong> ${escapeHtml(ped.avConn || "AV Concordance")}</td>
+                <td style="width:34%;padding:3px 6px;border:1px solid #cbd5e1;"><strong>VA Connection:</strong> ${escapeHtml(ped.vaConn || "VA Concordance")}</td>
+              </tr>
+              <tr>
+                <td style="padding:3px 6px;border:1px solid #cbd5e1;"><strong>Systemic Veins:</strong> ${escapeHtml(ped.venousSys || "Normal SVC/IVC to RA")}</td>
+                <td style="padding:3px 6px;border:1px solid #cbd5e1;"><strong>Pulmonary Veins:</strong> ${escapeHtml(ped.venousPulm || "4 PVs to LA")}</td>
+                <td style="padding:3px 6px;border:1px solid #cbd5e1;"><strong>Aortic Arch:</strong> ${escapeHtml(ped.arch || "Left arch, no CoA")}</td>
+              </tr>
+              <tr>
+                <td colspan="3" style="padding:3px 6px;border:1px solid #cbd5e1;"><strong>Coronary Origins:</strong> ${escapeHtml(ped.coronaries || "Normal proximal LCA & RCA origins")}</td>
+              </tr>
+            </table>
+
+            <!-- 2. Quantitative Measurements & Detroit Z-Scores -->
+            <div style="font-size:11px;font-weight:800;color:#ffffff;background:${accent};padding:3px 8px;letter-spacing:0.3px;display:flex;justify-content:space-between;">
+              <span>2. QUANTITATIVE M-MODE, 2D &amp; GREAT VESSEL DIMENSIONS (mm)</span>
+              <span style="font-weight:600;font-size:9.5px;">Detroit Z-Scores (Pettersen et al., JASE 2008)</span>
+            </div>
+            <table style="width:100%;border-collapse:collapse;font-size:10.2px;margin-bottom:6px;">
+              <thead>
+                <tr style="background:#e2e8f0;color:#0f172a;">
+                  <th style="padding:3px 6px;border:1px solid #cbd5e1;text-align:left;width:36%;">Cardiac Structure</th>
+                  <th style="padding:3px 6px;border:1px solid #cbd5e1;text-align:center;width:18%;">Measured (mm)</th>
+                  <th style="padding:3px 6px;border:1px solid #cbd5e1;text-align:center;width:28%;">Expected Mean (±2SD)</th>
+                  <th style="padding:3px 6px;border:1px solid #cbd5e1;text-align:center;width:18%;">Z-Score</th>
+                </tr>
+              </thead>
+              <tbody>${zRows}</tbody>
+            </table>
+
+            <!-- Functional Summary Strip -->
+            <table style="width:100%;border-collapse:collapse;font-size:10.5px;background:#f0f9ff;margin-top:2px;">
+              <tr>
+                <td style="padding:4px 8px;border:1px solid #93c5fd;text-align:center;"><strong>LV EF:</strong> ${escapeHtml(ped.ef || "—")} %</td>
+                <td style="padding:4px 8px;border:1px solid #93c5fd;text-align:center;"><strong>LV FS:</strong> ${escapeHtml(ped.fs || "—")} %</td>
+                <td style="padding:4px 8px;border:1px solid #93c5fd;text-align:center;"><strong>TAPSE:</strong> ${escapeHtml(ped.tapse || "—")} mm</td>
+              </tr>
+            </table>
+            <div style="font-size:8.8px;color:#64748b;margin-top:4px;display:flex;justify-content:space-between;">
+              <span>* Values marked with * indicate |Z-score| &gt; 2.0 (outside 95% reference interval for Haycock BSA).</span>
+              <span>Page 1 of 2</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="report-sheet egsc-sheet" style="padding:18px 24px;border:2px solid #1f3864;font-family:Arial,sans-serif;">
+          <div class="report-content">
+            ${hdr}
+            <!-- 3. Intracardiac & Great-Vessel Shunts -->
+            <div style="font-size:11px;font-weight:800;color:#ffffff;background:#1f3864;padding:3.5px 8px;letter-spacing:0.3px;">3. INTRACARDIAC &amp; GREAT-VESSEL SHUNTS</div>
+            <table style="width:100%;border-collapse:collapse;font-size:10.6px;margin-bottom:10px;">
+              <thead>
+                <tr style="background:#e2e8f0;color:#0f172a;">
+                  <th style="padding:4px 6px;border:1px solid #cbd5e1;text-align:left;width:24%;">Structure</th>
+                  <th style="padding:4px 6px;border:1px solid #cbd5e1;text-align:left;width:22%;">Status / Type</th>
+                  <th style="padding:4px 6px;border:1px solid #cbd5e1;text-align:center;width:13%;">Size (mm)</th>
+                  <th style="padding:4px 6px;border:1px solid #cbd5e1;text-align:left;width:20%;">Shunt Direction</th>
+                  <th style="padding:4px 6px;border:1px solid #cbd5e1;text-align:left;width:21%;">Gradient / Rims</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="padding:4px 6px;border:1px solid #cbd5e1;font-weight:700;">Interatrial Septum (IAS)</td>
+                  <td style="padding:4px 6px;border:1px solid #cbd5e1;">${escapeHtml(ped.iasStatus || "Intact")}</td>
+                  <td style="padding:4px 6px;border:1px solid #cbd5e1;text-align:center;">${escapeHtml(ped.iasSize || "—")}</td>
+                  <td style="padding:4px 6px;border:1px solid #cbd5e1;">${escapeHtml(ped.iasShunt || "None")}</td>
+                  <td style="padding:4px 6px;border:1px solid #cbd5e1;">${escapeHtml(ped.iasNotes || "—")}</td>
+                </tr>
+                <tr>
+                  <td style="padding:4px 6px;border:1px solid #cbd5e1;font-weight:700;">Interventricular Septum (IVS)</td>
+                  <td style="padding:4px 6px;border:1px solid #cbd5e1;">${escapeHtml(ped.ivsStatus || "Intact")}</td>
+                  <td style="padding:4px 6px;border:1px solid #cbd5e1;text-align:center;">${escapeHtml(ped.ivsSize || "—")}</td>
+                  <td style="padding:4px 6px;border:1px solid #cbd5e1;">${escapeHtml(ped.ivsShunt || "None")}</td>
+                  <td style="padding:4px 6px;border:1px solid #cbd5e1;">${ped.ivsPg ? `Peak PG: ${escapeHtml(ped.ivsPg)} mmHg` : "—"}</td>
+                </tr>
+                <tr>
+                  <td style="padding:4px 6px;border:1px solid #cbd5e1;font-weight:700;">Ductus Arteriosus (PDA)</td>
+                  <td style="padding:4px 6px;border:1px solid #cbd5e1;">${escapeHtml(ped.pdaStatus || "Closed")}</td>
+                  <td style="padding:4px 6px;border:1px solid #cbd5e1;text-align:center;">${escapeHtml(ped.pdaSize || "—")}</td>
+                  <td style="padding:4px 6px;border:1px solid #cbd5e1;">${escapeHtml(ped.pdaShunt || "None")}</td>
+                  <td style="padding:4px 6px;border:1px solid #cbd5e1;">${ped.pdaPg ? `PG: ${escapeHtml(ped.pdaPg)} mmHg` : "—"}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- 4. Valves, Outflow Tracts & Hemodynamics -->
+            <div style="font-size:11px;font-weight:800;color:#ffffff;background:${accent};padding:3.5px 8px;letter-spacing:0.3px;">4. VALVES, OUTFLOW TRACTS, FUNCTION &amp; PERICARDIUM</div>
+            <table style="width:100%;border-collapse:collapse;font-size:10.6px;margin-bottom:12px;">
+              <tr><td style="width:28%;padding:4.5px 7px;border:1px solid #cbd5e1;font-weight:700;background:#f8fafc;">Mitral Valve</td><td style="padding:4.5px 7px;border:1px solid #cbd5e1;">${escapeHtml(ped.mvSummary || "Normal leaflets; no MR; no MS")}</td></tr>
+              <tr><td style="padding:4.5px 7px;border:1px solid #cbd5e1;font-weight:700;background:#f8fafc;">Tricuspid Valve &amp; RVSP</td><td style="padding:4.5px 7px;border:1px solid #cbd5e1;">${escapeHtml(ped.tvSummary || "Normal; trivial TR; normal estimated RVSP")}</td></tr>
+              <tr><td style="padding:4.5px 7px;border:1px solid #cbd5e1;font-weight:700;background:#f8fafc;">Aortic Valve &amp; LVOT</td><td style="padding:4.5px 7px;border:1px solid #cbd5e1;">${escapeHtml(ped.avSummary || "Trileaflet; no AR; no LVOT obstruction")}</td></tr>
+              <tr><td style="padding:4.5px 7px;border:1px solid #cbd5e1;font-weight:700;background:#f8fafc;">Pulmonary Valve &amp; RVOT</td><td style="padding:4.5px 7px;border:1px solid #cbd5e1;">${escapeHtml(ped.pvSummary || "Normal trileaflet; trivial PR; no RVOT/PA stenosis")}</td></tr>
+              <tr><td style="padding:4.5px 7px;border:1px solid #cbd5e1;font-weight:700;background:#f8fafc;">Biventricular Function</td><td style="padding:4.5px 7px;border:1px solid #cbd5e1;">${escapeHtml(ped.ventFunc || "Normal LV & RV systolic function; no RWMA")}</td></tr>
+              <tr><td style="padding:4.5px 7px;border:1px solid #cbd5e1;font-weight:700;background:#f8fafc;">IVC &amp; Pericardium</td><td style="padding:4.5px 7px;border:1px solid #cbd5e1;">${escapeHtml(ped.ivcPeric || "Normal IVC; no pericardial effusion")}</td></tr>
+            </table>
+
+            <!-- 5. Conclusion & Clinical Recommendation -->
+            <div style="font-size:11px;font-weight:800;color:#1f3864;margin-bottom:4px;">5. INTERPRETIVE SUMMARY &amp; CONCLUSION:</div>
+            <div style="border:1.2px solid #cbd5e1;background:#fafcff;padding:10px 12px;border-radius:4px;min-height:150px;margin-bottom:10px;">
+              ${titleLine ? `<div style="font-size:11.5px;font-weight:800;color:#1f3864;text-decoration:underline;margin-bottom:5px;">${escapeHtml(titleLine)}</div>` : ""}
+              ${conc.length ? `<ul style="margin:0 0 0 16px;padding:0;font-size:11px;line-height:1.5;">${conc.map(c => `<li style="margin-bottom:3px;">${escapeHtml(c)}</li>`).join("")}</ul>` : `<p style="font-size:11px;color:#64748b;">—</p>`}
+            </div>
+
+            <div style="font-size:11px;font-weight:800;color:#1f3864;margin-bottom:3px;">RECOMMENDATIONS / FOLLOW-UP PLAN:</div>
+            <div style="border-bottom:1px dashed #64748b;padding:4px 6px;font-size:11px;font-weight:700;font-style:italic;min-height:28px;margin-bottom:14px;">
+              ${escapeHtml(summaryLine || "—").replace(/\n/g, "<br/>")}
+            </div>
+
+            <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid #cbd5e1;padding-top:8px;font-size:10px;color:#334155;">
+              <div>${escapeHtml(e.brandFooter || "Cardiology & Echocardiography Unit")}<br/><span style="font-size:8.8px;color:#64748b;">Haycock BSA · Detroit Z-Scores (Pettersen et al., JASE 2008) · Page 2 of 2</span></div>
+              <div style="text-align:right;font-size:11px;font-weight:700;color:#1f3864;">
+                Reporting Cardiologist: <span style="color:#0f172a;">${escapeHtml(p.physician || "Reporting Cardiologist")}</span><br/>
+                Date: ${dateStr}
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+
+    function ensureTee() {
+      if (!state.current.tee) state.current.tee = createBlankData().tee;
+      return state.current.tee;
+    }
+
+    function updateTeeMetrics() {
+      const t = ensureTee();
+      const badge = document.getElementById("tee-laa-vel-badge");
+      if (!badge) return;
+      const v = parseFloat(t.laaVel);
+      if (isNaN(v) || v <= 0) {
+        badge.textContent = "LAA Vel: —";
+        badge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200";
+      } else if (v < 20) {
+        badge.textContent = `LAA Vel: ${v} cm/s (Severe Stasis / High Risk)`;
+        badge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-300";
+      } else if (v < 40) {
+        badge.textContent = `LAA Vel: ${v} cm/s (Reduced / Stasis)`;
+        badge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300";
+      } else {
+        badge.textContent = `LAA Vel: ${v} cm/s (Normal >=40)`;
+        badge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
+      }
+    }
+
+    function computeTeeConclusionData() {
+      const t = ensureTee();
+      const lc = (v) => (v || "").toLowerCase().trim();
+      const hasThrombus = lc(t.laaThrombus).includes("present") || (lc(t.laaThrombus).includes("thrombus") && !lc(t.laaThrombus).includes("absent") && !lc(t.laaThrombus).includes("no "));
+      const hasVeg = lc(t.ieVegetations).includes("present") || (lc(t.ieVegetations).includes("vegetation") && !lc(t.ieVegetations).includes("absent") && !lc(t.ieVegetations).includes("no "));
+      const hasPvl = lc(t.prostheticStatus).includes("paravalvular") || lc(t.prostheticStatus).includes("pvl") || lc(t.prostheticStatus).includes("rocking");
+      const hasPfo = (lc(t.iasDefect).includes("pfo") && !lc(t.iasDefect).includes("no pfo")) || (lc(t.iasDefect).includes("asd") && !lc(t.iasDefect).includes("no asd")) || lc(t.bubbleStudy).includes("positive");
+      const hasDissect = (lc(t.aortaAcute).includes("dissect") || lc(t.aortaAcute).includes("imh") || lc(t.aortaAcute).includes("ulcer")) && !lc(t.aortaAcute).includes("no ");
+
+      const findings = [];
+      if (hasDissect) findings.push("Acute Aortic Syndrome");
+      if (hasVeg) findings.push("Infective Endocarditis");
+      if (hasThrombus) findings.push("LAA Thrombus");
+      if (hasPvl) findings.push("Prosthetic Paravalvular Leak");
+      if (hasPfo) findings.push("Interatrial Shunt / PFO");
+
+      const title = findings.length
+        ? `Transesophageal Echocardiogram — ${findings.join(" + ")}:`
+        : "Normal Transesophageal Echocardiogram — No LAA Thrombus:";
+
+      const bullets = [];
+      bullets.push(`Procedure: ${t.views || "Comprehensive 5-level TEE (UE, ME, DE, TG, DT)"} completed; complications: ${t.complications || "None"}.`);
+      bullets.push(`LA / LAA: Thrombus ${t.laaThrombus || "absent"}; SEC: ${t.laSec || "none"}; LAA emptying velocity ${t.laaVel ? `${t.laaVel} cm/s` : "normal"}.`);
+      bullets.push(`Interatrial septum: ${t.iasMorph || "intact"}; ${t.iasDefect || "no PFO/ASD"}${t.bubbleStudy && !lc(t.bubbleStudy).includes("not performed") ? `; bubble study: ${t.bubbleStudy}` : ""}.`);
+      bullets.push(`Valves & Endocarditis: ${t.ieVegetations || "No vegetations"}; ${t.ieComplications || "no perivalvular abscess/perforation"}${t.prostheticStatus && !lc(t.prostheticStatus).includes("no prosthetic") ? `; ${t.prostheticStatus}` : ""}.`);
+      bullets.push(`Chambers & Thoracic Aorta: ${t.chambersFunc || "Normal LV/RV systolic function"}; ${t.aortaAtheroma || "no complex aortic atheroma"}; ${t.aortaAcute || "no dissection/IMH"}.`);
+
+      const summary = findings.length
+        ? `TEE findings (${findings.join(", ")}) correlate with clinical presentation; recommend targeted cardiology / Heart Team management.`
+        : "Comprehensive TEE without cardioembolic source, vegetation, or acute aortic pathology.";
+      return { title, bullets, summary };
+    }
+
+    function generateTeeHTML() {
+      const p = state.current.patient, e = state.current.egsc, t = ensureTee();
+      const conc = state.current.conclusions.filter(c => c.trim().length > 0);
+      const titleLine = state.current.conclusionTitle || "";
+      const summaryLine = state.current.summaryNote || "";
+      const accent = e.brandColor || "#3730a3";
+      const logoSrc = e.brandLogoData || HOSPITAL_LOGO_SRC;
+      const dateStr = `${p.day || "__"} / ${p.month || "__"} / ${p.year || "____"}`;
+      const velNum = parseFloat(t.laaVel);
+      const velTag = !isNaN(velNum) && velNum > 0
+        ? (velNum < 20 ? `<span style="color:#b91c1c;font-weight:800;">${velNum} cm/s (Severe Stasis)</span>`
+          : velNum < 40 ? `<span style="color:#b45309;font-weight:800;">${velNum} cm/s (Reduced)</span>`
+          : `<span style="color:#0f766e;font-weight:800;">${velNum} cm/s (Normal)</span>`)
+        : "—";
+
+      const hdr = `
+        <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2.5px solid ${accent};padding-bottom:6px;margin-bottom:8px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <img src="${logoSrc}" alt="Logo" style="width:46px;height:46px;object-fit:contain;border-radius:6px;" />
+            <div>
+              <div style="font-family:Arial,sans-serif;font-size:14.5px;font-weight:800;color:${accent};line-height:1.15;">Transesophageal Echocardiography (TEE) Report</div>
+              <div style="font-family:Arial,sans-serif;font-size:10.5px;font-weight:600;color:#334155;">${escapeHtml(e.brandTitle || "Cardiology & Echocardiography Clinic")}</div>
+            </div>
+          </div>
+          <div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;font-size:10.5px;font-weight:700;color:#1f3864;text-align:right;line-height:1.3;">
+            تقرير موجات صوتية على القلب بالمنظار<br/>وحدة أمراض القلب والأوعية الدموية
+          </div>
+        </div>`;
+
+      return `
+        <div class="report-sheet egsc-sheet" style="padding:18px 24px;border:2px solid #1f3864;font-family:Arial,sans-serif;">
+          <div class="report-content">
+            ${hdr}
+            <!-- Patient Demographics -->
+            <table style="width:100%;border-collapse:collapse;font-size:10.5px;margin-bottom:8px;background:#f8fafc;">
+              <tr>
+                <td style="padding:3.5px 6px;border:1px solid #cbd5e1;"><strong>Name:</strong> ${escapeHtml(p.name || "—")}</td>
+                <td style="padding:3.5px 6px;border:1px solid #cbd5e1;"><strong>Age:</strong> ${escapeHtml(p.age || "—")} yrs</td>
+                <td style="padding:3.5px 6px;border:1px solid #cbd5e1;"><strong>Sex:</strong> ${escapeHtml(p.sex || "—")}</td>
+                <td style="padding:3.5px 6px;border:1px solid #cbd5e1;"><strong>Date:</strong> ${dateStr}</td>
+              </tr>
+              <tr>
+                <td colspan="3" style="padding:3.5px 6px;border:1px solid #cbd5e1;"><strong>Clinical Indication:</strong> ${escapeHtml(t.indication || "—")}</td>
+                <td style="padding:3.5px 6px;border:1px solid #cbd5e1;"><strong>Ref. Dr:</strong> ${escapeHtml(p.referral || "—")}</td>
+              </tr>
+            </table>
+
+            <!-- 1. Procedural Safety, Sedation & Probe Log -->
+            <div style="font-size:11px;font-weight:800;color:#ffffff;background:#1f3864;padding:3.5px 8px;letter-spacing:0.3px;">1. PROCEDURAL SAFETY, SEDATION &amp; PROBE DOCUMENTATION (ASE 2025)</div>
+            <table style="width:100%;border-collapse:collapse;font-size:10.4px;margin-bottom:10px;">
+              <tr>
+                <td style="width:34%;padding:4px 6px;border:1px solid #cbd5e1;"><strong>Fasting / NPO:</strong> ${escapeHtml(t.fasting || "—")}</td>
+                <td colspan="2" style="padding:4px 6px;border:1px solid #cbd5e1;"><strong>Consent &amp; Screening:</strong> ${escapeHtml(t.consent || "—")}</td>
+              </tr>
+              <tr>
+                <td style="padding:4px 6px;border:1px solid #cbd5e1;"><strong>Topical Anesthesia:</strong> ${escapeHtml(t.anesthesia || "—")}</td>
+                <td colspan="2" style="padding:4px 6px;border:1px solid #cbd5e1;"><strong>IV Sedation:</strong> ${escapeHtml(t.sedation || "—")}</td>
+              </tr>
+              <tr>
+                <td style="padding:4px 6px;border:1px solid #cbd5e1;"><strong>BP / HR:</strong> ${escapeHtml(t.bp || "—")} mmHg · ${escapeHtml(t.hr || "—")} bpm</td>
+                <td style="width:33%;padding:4px 6px;border:1px solid #cbd5e1;"><strong>Rhythm:</strong> ${escapeHtml(t.rhythm || "—")}</td>
+                <td style="width:33%;padding:4px 6px;border:1px solid #cbd5e1;"><strong>SpO₂:</strong> ${escapeHtml(t.spo2 || "—")}</td>
+              </tr>
+              <tr>
+                <td style="padding:4px 6px;border:1px solid #cbd5e1;"><strong>Probe:</strong> ${escapeHtml(t.probeType || "—")}</td>
+                <td style="padding:4px 6px;border:1px solid #cbd5e1;"><strong>Intubation:</strong> ${escapeHtml(t.intubation || "—")}</td>
+                <td style="padding:4px 6px;border:1px solid #cbd5e1;"><strong>Image Quality:</strong> ${escapeHtml(t.quality || "Good")}</td>
+              </tr>
+              <tr>
+                <td colspan="2" style="padding:4px 6px;border:1px solid #cbd5e1;"><strong>Imaging Levels Acquired:</strong> ${escapeHtml(t.views || "UE, ME, DE, TG, DT")}</td>
+                <td style="padding:4px 6px;border:1px solid #cbd5e1;background:#f0fdf4;"><strong>Complications:</strong> ${escapeHtml(t.complications || "None")}</td>
+              </tr>
+            </table>
+
+            <!-- 2. Left Atrium, LAA & Embolic Source -->
+            <div style="font-size:11px;font-weight:800;color:#ffffff;background:${accent};padding:3.5px 8px;letter-spacing:0.3px;">2. LEFT ATRIUM, LEFT ATRIAL APPENDAGE (LAA) &amp; PULMONARY VEINS</div>
+            <table style="width:100%;border-collapse:collapse;font-size:10.6px;margin-bottom:10px;">
+              <tr>
+                <td style="width:30%;padding:5px 7px;border:1px solid #cbd5e1;font-weight:700;background:#eef2ff;color:#1e1b4b;">LAA Thrombus (0°–135° / 3D)</td>
+                <td style="padding:5px 7px;border:1px solid #cbd5e1;font-weight:700;">${escapeHtml(t.laaThrombus || "Absent")}</td>
+              </tr>
+              <tr>
+                <td style="padding:5px 7px;border:1px solid #cbd5e1;font-weight:700;background:#f8fafc;">LAA Emptying Velocity (PW)</td>
+                <td style="padding:5px 7px;border:1px solid #cbd5e1;">${velTag} &nbsp;<span style="font-size:9.5px;color:#64748b;">(Normal ≥40 cm/s; &lt;20 cm/s high thromboembolic risk)</span></td>
+              </tr>
+              <tr>
+                <td style="padding:5px 7px;border:1px solid #cbd5e1;font-weight:700;background:#f8fafc;">Spontaneous Echo Contrast (SEC)</td>
+                <td style="padding:5px 7px;border:1px solid #cbd5e1;">${escapeHtml(t.laSec || "None")}</td>
+              </tr>
+              <tr>
+                <td style="padding:5px 7px;border:1px solid #cbd5e1;font-weight:700;background:#f8fafc;">Left Atrium &amp; LAA Morphology</td>
+                <td style="padding:5px 7px;border:1px solid #cbd5e1;">${escapeHtml(t.laSize || "—")} · ${escapeHtml(t.laaMorph || "—")}</td>
+              </tr>
+              <tr>
+                <td style="padding:5px 7px;border:1px solid #cbd5e1;font-weight:700;background:#f8fafc;">Pulmonary Veins</td>
+                <td style="padding:5px 7px;border:1px solid #cbd5e1;">${escapeHtml(t.pulmVeins || "—")}</td>
+              </tr>
+            </table>
+
+            <!-- 3. Interatrial Septum & Agitated Saline Contrast -->
+            <div style="font-size:11px;font-weight:800;color:#ffffff;background:#1f3864;padding:3.5px 8px;letter-spacing:0.3px;">3. INTERATRIAL SEPTUM (IAS) &amp; AGITATED SALINE (BUBBLE) STUDY</div>
+            <table style="width:100%;border-collapse:collapse;font-size:10.6px;margin-bottom:8px;">
+              <tr>
+                <td style="width:30%;padding:5px 7px;border:1px solid #cbd5e1;font-weight:700;background:#f8fafc;">IAS Morphology / ASA</td>
+                <td style="padding:5px 7px;border:1px solid #cbd5e1;">${escapeHtml(t.iasMorph || "Intact")}</td>
+              </tr>
+              <tr>
+                <td style="padding:5px 7px;border:1px solid #cbd5e1;font-weight:700;background:#f8fafc;">PFO / ASD &amp; Color Doppler</td>
+                <td style="padding:5px 7px;border:1px solid #cbd5e1;">${escapeHtml(t.iasDefect || "None")}</td>
+              </tr>
+              <tr>
+                <td style="padding:5px 7px;border:1px solid #cbd5e1;font-weight:700;background:#f8fafc;">Agitated Saline (Bubble) Study</td>
+                <td style="padding:5px 7px;border:1px solid #cbd5e1;">${escapeHtml(t.bubbleStudy || "Not performed")}</td>
+              </tr>
+              <tr>
+                <td style="padding:5px 7px;border:1px solid #cbd5e1;font-weight:700;background:#f8fafc;">Device Closure Rims / Notes</td>
+                <td style="padding:5px 7px;border:1px solid #cbd5e1;">${escapeHtml(t.iasRims || "—")}</td>
+              </tr>
+            </table>
+
+            <div style="margin-top:auto;font-size:8.8px;color:#64748b;display:flex;justify-content:space-between;border-top:1px solid #e2e8f0;padding-top:5px;">
+              <span>ASE 2025 Standardized TEE Reporting · 5-Level Comprehensive Protocol (UE/ME/DE/TG/DT)</span>
+              <span>Page 1 of 2</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="report-sheet egsc-sheet" style="padding:18px 24px;border:2px solid #1f3864;font-family:Arial,sans-serif;">
+          <div class="report-content">
+            ${hdr}
+            <!-- 4. Valves, Prosthetics & Infective Endocarditis -->
+            <div style="font-size:11px;font-weight:800;color:#ffffff;background:${accent};padding:3.5px 8px;letter-spacing:0.3px;">4. VALVES (2D/3D), PROSTHETICS &amp; INFECTIVE ENDOCARDITIS CHECKLIST</div>
+            <table style="width:100%;border-collapse:collapse;font-size:10.5px;margin-bottom:10px;">
+              <tr><td style="width:28%;padding:4.5px 7px;border:1px solid #cbd5e1;font-weight:700;background:#f8fafc;">Mitral Valve (A1–A3/P1–P3)</td><td style="padding:4.5px 7px;border:1px solid #cbd5e1;">${escapeHtml(t.mvSummary || "—")}</td></tr>
+              <tr><td style="padding:4.5px 7px;border:1px solid #cbd5e1;font-weight:700;background:#f8fafc;">Aortic Valve &amp; Root</td><td style="padding:4.5px 7px;border:1px solid #cbd5e1;">${escapeHtml(t.avSummary || "—")}</td></tr>
+              <tr><td style="padding:4.5px 7px;border:1px solid #cbd5e1;font-weight:700;background:#f8fafc;">Tricuspid / PV &amp; CIED Leads</td><td style="padding:4.5px 7px;border:1px solid #cbd5e1;">${escapeHtml(t.tvPvSummary || "—")}</td></tr>
+              <tr><td style="padding:4.5px 7px;border:1px solid #cbd5e1;font-weight:700;background:#f8fafc;">Prosthetic Valve / PVL</td><td style="padding:4.5px 7px;border:1px solid #cbd5e1;">${escapeHtml(t.prostheticStatus || "No prosthetic valves")}</td></tr>
+              <tr><td style="padding:4.5px 7px;border:1px solid #cbd5e1;font-weight:700;background:#fff1f2;color:#881337;">IE — Vegetations</td><td style="padding:4.5px 7px;border:1px solid #cbd5e1;font-weight:600;">${escapeHtml(t.ieVegetations || "Absent")}</td></tr>
+              <tr><td style="padding:4.5px 7px;border:1px solid #cbd5e1;font-weight:700;background:#fff1f2;color:#881337;">IE — Abscess / Perforation</td><td style="padding:4.5px 7px;border:1px solid #cbd5e1;">${escapeHtml(t.ieComplications || "None")}</td></tr>
+            </table>
+
+            <!-- 5. Chambers, Function & Thoracic Aorta -->
+            <div style="font-size:11px;font-weight:800;color:#ffffff;background:#1f3864;padding:3.5px 8px;letter-spacing:0.3px;">5. VENTRICULAR FUNCTION, PERICARDIUM &amp; THORACIC AORTA</div>
+            <table style="width:100%;border-collapse:collapse;font-size:10.5px;margin-bottom:10px;">
+              <tr><td style="width:28%;padding:4.5px 7px;border:1px solid #cbd5e1;font-weight:700;background:#f8fafc;">Chambers &amp; Pericardium</td><td style="padding:4.5px 7px;border:1px solid #cbd5e1;">${escapeHtml(t.chambersFunc || "—")}</td></tr>
+              <tr><td style="padding:4.5px 7px;border:1px solid #cbd5e1;font-weight:700;background:#f8fafc;">Thoracic Aorta Dimensions</td><td style="padding:4.5px 7px;border:1px solid #cbd5e1;">${escapeHtml(t.aortaDims || "—")}</td></tr>
+              <tr><td style="padding:4.5px 7px;border:1px solid #cbd5e1;font-weight:700;background:#f8fafc;">Aortic Atheroma Grade</td><td style="padding:4.5px 7px;border:1px solid #cbd5e1;">${escapeHtml(t.aortaAtheroma || "—")}</td></tr>
+              <tr><td style="padding:4.5px 7px;border:1px solid #cbd5e1;font-weight:700;background:#f8fafc;">Dissection / IMH / PAU</td><td style="padding:4.5px 7px;border:1px solid #cbd5e1;">${escapeHtml(t.aortaAcute || "None")}</td></tr>
+            </table>
+
+            <!-- 6. Structured Impression, Communication & Recovery -->
+            <div style="font-size:11px;font-weight:800;color:#1f3864;margin-bottom:4px;">6. INTERPRETIVE SUMMARY &amp; CONCLUSION:</div>
+            <div style="border:1.2px solid #cbd5e1;background:#fafcff;padding:9px 11px;border-radius:4px;min-height:115px;margin-bottom:8px;">
+              ${titleLine ? `<div style="font-size:11.2px;font-weight:800;color:#1f3864;text-decoration:underline;margin-bottom:4px;">${escapeHtml(titleLine)}</div>` : ""}
+              ${conc.length ? `<ul style="margin:0 0 0 16px;padding:0;font-size:10.6px;line-height:1.45;">${conc.map(c => `<li style="margin-bottom:2.5px;">${escapeHtml(c)}</li>`).join("")}</ul>` : `<p style="font-size:10.6px;color:#64748b;">—</p>`}
+            </div>
+
+            <div style="font-size:10.5px;font-weight:800;color:#1f3864;margin-bottom:2px;">RECOMMENDATIONS:</div>
+            <div style="border-bottom:1px dashed #64748b;padding:3px 5px;font-size:10.6px;font-weight:700;font-style:italic;margin-bottom:8px;">
+              ${escapeHtml(summaryLine || "—").replace(/\n/g, "<br/>")}
+            </div>
+
+            <table style="width:100%;border-collapse:collapse;font-size:9.8px;background:#f8fafc;margin-bottom:8px;">
+              <tr><td style="width:50%;padding:3.5px 6px;border:1px solid #cbd5e1;"><strong>Prior Comparison:</strong> ${escapeHtml(t.priorComparison || "—")}</td><td style="width:50%;padding:3.5px 6px;border:1px solid #cbd5e1;"><strong>Critical Alert Log:</strong> ${escapeHtml(t.criticalComm || "Routine")}</td></tr>
+              <tr><td colspan="2" style="padding:3.5px 6px;border:1px solid #cbd5e1;"><strong>Post-Procedure Recovery:</strong> ${escapeHtml(t.recovery || "—")}</td></tr>
+            </table>
+
+            <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid #cbd5e1;padding-top:7px;font-size:10px;color:#334155;">
+              <div>${escapeHtml(e.brandFooter || "Cardiology & Echocardiography Unit")}<br/><span style="font-size:8.6px;color:#64748b;">ASE 2025 Standardized Adult TEE Report · Page 2 of 2</span></div>
+              <div style="text-align:right;font-size:11px;font-weight:700;color:#1f3864;">
+                Operator Signature: <span style="color:#0f172a;">${escapeHtml(p.physician || "Reporting Cardiologist")}</span><br/>
+                Date: ${dateStr}
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+
+    function fmtTte1pFlag(valStr, low, high, unit) {
+      const s = (valStr || "").toString().trim();
+      if (!s) return '<span style="color:#64748b;">—</span>';
+      const n = parseFloat(s.replace(/[^0-9.\-]/g, ""));
+      let flag = "";
+      let isAbn = false;
+      if (!isNaN(n)) {
+        if (high !== null && n > high) { flag = ' <span style="font-size:6.8pt;font-weight:800;">[↑]</span>'; isAbn = true; }
+        else if (low !== null && n < low) { flag = ' <span style="font-size:6.8pt;font-weight:800;">[↓]</span>'; isAbn = true; }
+      }
+      if (/^n$/i.test(s)) return '<span style="color:#0f172a;font-weight:600;">Normal</span>';
+      const u = (!isNaN(n) && unit && !s.toLowerCase().includes(unit.toLowerCase().trim())) ? " " + unit : "";
+      if (isAbn) {
+        return `<span style="color:#991b1b;font-weight:800;text-decoration:underline;">${escapeHtml(s + u)}</span>${flag}`;
+      }
+      return `<span style="color:#0f172a;font-weight:600;">${escapeHtml(s + u)}</span>`;
+    }
+
+    function joinNonEmpty(arr, sep = "; ") {
+      return arr.map(x => (x || "").toString().trim()).filter(Boolean).join(sep);
+    }
+
+    function generateTte1pHTML() {
+      const p = state.current.patient, m = state.current.measurements, mo = state.current.morphology, d = state.current.doppler, e = state.current.egsc;
+      const conc = state.current.conclusions.filter(x => x.trim() !== "");
+      const dateStr = `${p.day || "__"} / ${p.month || "__"} / ${p.year || "____"}`;
+      const accent = (e.brandColor && /^#[0-9a-f]{6}$/i.test(e.brandColor)) ? e.brandColor : "#0f3557";
+      const logoSrc = e.brandLogoData || HOSPITAL_LOGO_SRC;
+      const brandTitle = e.brandTitle || "Cardiology & Echocardiography Unit";
+      const brandFooter = e.brandFooter || brandTitle;
+
+      const efVal = m.ef || e.efBiplane || "";
+      const paspVal = d.pv_rvsp || "";
+      const indLine = joinNonEmpty([
+        e.indication ? `Indication: ${e.indication}` : "",
+        e.rhythm ? `Rhythm: ${e.rhythm}` : "",
+        e.bp ? `BP: ${e.bp}` : "",
+        e.hr ? `HR: ${e.hr} bpm` : ""
+      ], " · ") || "Standard Adult Transthoracic Echocardiogram";
+
+      const measRows = [
+        ["Aortic Root", fmtTte1pFlag(m.ao, 2.0, 3.7, "cm"), "2.0–3.7 cm"],
+        ["Left Atrium (AP)", fmtTte1pFlag(m.la, 2.7, 4.0, "cm"), "2.7–4.0 cm"],
+        ["IVSd", fmtTte1pFlag(m.ivsd, 0.6, 1.1, "cm"), "0.6–1.1 cm"],
+        ["LVEDD", fmtTte1pFlag(m.edd, 3.9, 5.6, "cm"), "3.9–5.6 cm"],
+        ["LVESD", fmtTte1pFlag(m.esd, 2.0, 3.8, "cm"), "2.0–3.8 cm"],
+        ["LVPWd", fmtTte1pFlag(m.pwd, 0.6, 1.1, "cm"), "0.6–1.1 cm"],
+        ["FS", fmtTte1pFlag(m.fs, 28, 44, "%"), "28–44 %"],
+        ["LVEF", fmtTte1pFlag(efVal, 55, null, "%"), "≥55 %"],
+        ["RVD (Basal)", fmtTte1pFlag(m.rvd, null, 3.0, "cm"), "<3.0 cm"],
+        ["EPSS", fmtTte1pFlag(m.epss, null, 0.7, "cm"), "<0.7 cm"],
+        e.tapse
+          ? ["TAPSE", fmtTte1pFlag(e.tapse, 17, null, "mm"), "≥17 mm"]
+          : ["MVA", fmtTte1pFlag(m.mva || d.mv_mva, 4.0, null, "cm²"), "4.0–6.0 cm²"],
+        ["MV E/A Ratio", fmtTte1pFlag(d.mv_ea, 0.8, 2.0, ""), "0.8–2.0"],
+        ["E/e′ Ratio", fmtTte1pFlag(e.eOverE || d.mv_eprime, null, 14, ""), "<14"],
+        ["AV Peak Vel / PG", escapeHtml(joinNonEmpty([d.av_pvs ? d.av_pvs + " m/s" : "", d.av_pgmax ? d.av_pgmax + " mmHg" : ""], " / ") || "—"), "<2.0 m/s"],
+        ["Est. PASP / RVSP", fmtTte1pFlag(paspVal, null, 35, "mmHg"), "<35 mmHg"]
+      ];
+
+      const fmtPg = (mx, mn) => (mx || mn) ? `${mx || "—"} / ${mn || "—"}` : "—";
+      const mvSummary = joinNonEmpty([
+        mo.mv_thickness, mo.mv_motion, mo.mv_calc ? `Calcification: ${mo.mv_calc}` : "",
+        d.mv_mr && !/^no$/i.test(d.mv_mr.trim()) ? `MR: ${d.mv_mr_deg || d.mv_mr}` : (d.mv_mr ? "No significant MR" : ""),
+        d.mv_pvd ? `Vmax ${d.mv_pvd} m/s` : "",
+        (d.mv_pgmax || d.mv_pgmean) ? `PG ${fmtPg(d.mv_pgmax, d.mv_pgmean)} mmHg` : "",
+        d.mv_mva ? `MVA ${d.mv_mva} cm²` : ""
+      ]) || "Normal leaflets & excursion; no significant regurgitation or stenosis.";
+
+      const avSummary = joinNonEmpty([
+        mo.av_2d,
+        d.av_ar && !/^no$/i.test(d.av_ar.trim()) ? `AR: ${d.av_ar_deg || d.av_ar}` : (d.av_ar ? "No AR" : ""),
+        d.av_pvs ? `Vmax ${d.av_pvs} m/s` : "",
+        (d.av_pgmax || d.av_pgmean) ? `PG ${fmtPg(d.av_pgmax, d.av_pgmean)} mmHg` : "",
+        d.av_ava ? `AVA ${d.av_ava} cm²` : ""
+      ]) || "Trileaflet, thin mobile cusps; no aortic stenosis or regurgitation.";
+
+      const tvSummary = joinNonEmpty([
+        mo.tv,
+        d.tv_tr && !/^no$/i.test(d.tv_tr.trim()) ? `TR: ${d.tv_tr_deg || d.tv_tr}` : (d.tv_tr ? "No/trivial TR" : ""),
+        d.tv_pvd ? `Vmax ${d.tv_pvd} m/s` : "",
+        (d.tv_pgmax || d.tv_pgmean) ? `PG ${fmtPg(d.tv_pgmax, d.tv_pgmean)} mmHg` : "",
+        paspVal ? `Est. PASP ${paspVal} mmHg` : ""
+      ]) || "Normal leaflets; trivial/no TR; normal estimated pulmonary artery pressure.";
+
+      const pvSummary = joinNonEmpty([
+        mo.pv,
+        d.pv_pr && !/^no$/i.test(d.pv_pr.trim()) ? `PR: ${d.pv_pr_deg || d.pv_pr}` : (d.pv_pr ? "No/trivial PR" : ""),
+        d.pv_pvs ? `Vmax ${d.pv_pvs} m/s` : "",
+        (d.pv_pgmax || d.pv_pgmean) ? `PG ${fmtPg(d.pv_pgmax, d.pv_pgmean)} mmHg` : "",
+        d.pv_pva ? `PVA ${d.pv_pva} cm²` : ""
+      ]) || "Normal pulmonary valve; no stenosis or significant regurgitation.";
+
+      const valveDopplerRows = [
+        ["Mitral (MV)", d.mv_pvd ? `${d.mv_pvd} m/s` : "—", d.mv_pgmax ? `${d.mv_pgmax} mmHg` : "—", d.mv_pgmean ? `${d.mv_pgmean} mmHg` : "—", (d.mv_mva || m.mva) ? `${d.mv_mva || m.mva} cm²` : "—"],
+        ["Aortic (AV)", d.av_pvs ? `${d.av_pvs} m/s` : "—", d.av_pgmax ? `${d.av_pgmax} mmHg` : "—", d.av_pgmean ? `${d.av_pgmean} mmHg` : "—", d.av_ava ? `${d.av_ava} cm²` : "—"],
+        ["Tricuspid (TV)", d.tv_pvd ? `${d.tv_pvd} m/s` : "—", d.tv_pgmax ? `${d.tv_pgmax} mmHg` : "—", d.tv_pgmean ? `${d.tv_pgmean} mmHg` : "—", d.tv_tva ? `${d.tv_tva} cm²` : "—"],
+        ["Pulmonary (PV)", d.pv_pvs ? `${d.pv_pvs} m/s` : "—", d.pv_pgmax ? `${d.pv_pgmax} mmHg` : "—", d.pv_pgmean ? `${d.pv_pgmean} mmHg` : "—", d.pv_pva ? `${d.pv_pva} cm²` : "—"]
+      ];
+
+      const lvSummary = joinNonEmpty([
+        mo.lv_cavity ? `Cavity: ${mo.lv_cavity}` : "",
+        mo.lv_mass ? `Walls: ${mo.lv_mass}` : "",
+        mo.lv_motion ? `Wall Motion: ${mo.lv_motion}` : ""
+      ]) || "Normal LV cavity dimensions, wall thickness, and global/regional systolic function.";
+
+      const chambersSummary = joinNonEmpty([
+        mo.la ? `LA: ${mo.la}` : "",
+        mo.ra ? `RA: ${mo.ra}` : "",
+        mo.rv ? `RV: ${mo.rv}` : ""
+      ]) || "Normal LA, RA, and RV dimensions and systolic function.";
+
+      const diastSummary = joinNonEmpty([
+        d.mv_grade ? `Pattern: ${d.mv_grade}` : "",
+        d.mv_ea ? `E/A ${d.mv_ea}` : "",
+        (e.eOverE || d.mv_eprime) ? `E/e′ ${e.eOverE || d.mv_eprime}` : ""
+      ]) || "Normal left ventricular diastolic filling pattern for age.";
+
+      const otherSummary = joinNonEmpty([
+        mo.ias ? `IAS: ${mo.ias}` : "",
+        mo.ivs ? `IVS: ${mo.ivs}` : "",
+        mo.ivc ? `IVC: ${mo.ivc}` : "",
+        mo.great_arteries ? `Great Vessels: ${mo.great_arteries}` : "",
+        mo.pericardium ? `Pericardium: ${mo.pericardium}` : ""
+      ]) || "Intact septa; normal aorta & IVC; no pericardial effusion or intracardiac masses.";
+
+      const findRows = [
+        ["LV & Wall Motion", lvSummary],
+        ["LA, RA & RV", chambersSummary],
+        ["Mitral Valve", mvSummary],
+        ["Aortic Valve", avSummary],
+        ["Tricuspid Valve", tvSummary],
+        ["Pulmonary Valve", pvSummary],
+        ["Diastolic Function", diastSummary],
+        ["Septa, IVC & Pericardium", otherSummary]
+      ];
+
+      const headerHtml = `
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f3557;padding-bottom:5px;margin-bottom:6px;">
+          <div style="display:flex;align-items:center;gap:9px;">
+            <img src="${logoSrc}" alt="Logo" style="width:36px;height:36px;object-fit:contain;border-radius:6px;border:1px solid #cbd5e1;" />
+            <div>
+              <div style="font-size:12.5pt;font-weight:800;color:${accent};line-height:1.12;letter-spacing:-0.2px;">Transthoracic Echocardiography (TTE) Report</div>
+              <div style="font-size:8pt;color:#334155;font-weight:600;margin-top:1px;">${escapeHtml(brandTitle)}</div>
+            </div>
+          </div>
+          <div dir="rtl" style="text-align:right;font-family:'Cairo','Tahoma',sans-serif;">
+            <div style="font-size:10.5pt;font-weight:800;color:#0f3557;line-height:1.2;">تقرير موجات صوتية على القلب</div>
+            <div style="font-size:7.6pt;color:#334155;font-weight:600;">تقرير إيكو شامل (صفحة واحدة)</div>
+          </div>
+        </div>`;
+
+      return `
+        <div class="report-sheet egsc-sheet" style="padding:18px 24px;display:flex;flex-direction:column;justify-content:space-between;font-family:'Segoe UI',Calibri,Arial,sans-serif;color:#0f172a;background:#ffffff;box-sizing:border-box;">
+          <div>
+            ${headerHtml}
+
+            <!-- Patient Demographics Bar (B/W High-Contrast Compatible) -->
+            <table style="width:100%;border-collapse:collapse;font-size:8.2pt;margin-bottom:6px;border:1px solid #334155;">
+              <tr style="background:#f1f5f9;">
+                <td style="padding:3px 6px;border:1px solid #94a3b8;width:36%;"><b>Patient:</b> ${escapeHtml(p.name || "—")}</td>
+                <td style="padding:3px 6px;border:1px solid #94a3b8;width:19%;"><b>Age / Sex:</b> ${escapeHtml(p.age || "—")} yrs / ${escapeHtml(p.sex || "—")}</td>
+                <td style="padding:3px 6px;border:1px solid #94a3b8;width:23%;"><b>Ref. Dr:</b> ${escapeHtml(p.referral || "—")}</td>
+                <td style="padding:3px 6px;border:1px solid #94a3b8;width:22%;"><b>Date:</b> ${escapeHtml(dateStr)}</td>
+              </tr>
+              <tr>
+                <td colspan="4" style="padding:2.5px 6px;border:1px solid #94a3b8;font-size:7.7pt;color:#1e293b;"><b>Study Context:</b> ${escapeHtml(indLine)}</td>
+              </tr>
+            </table>
+
+            <!-- 4-Tile Clinical KPI Strip (Color Accent + Crisp B/W Borders) -->
+            <table style="width:100%;border-collapse:separate;border-spacing:5px 0;margin:0 -5px 6px -5px;">
+              <tr>
+                <td style="width:25%;border:1px solid #475569;border-left:3.5px solid #0f3557;background:#f8fafc;padding:3.5px 6px;border-radius:3px;">
+                  <div style="font-size:6.8pt;font-weight:700;color:#475569;text-transform:uppercase;">LV Ejection Fraction</div>
+                  <div style="font-size:10.5pt;margin-top:1px;">${fmtTte1pFlag(efVal, 55, null, "%")}</div>
+                </td>
+                <td style="width:25%;border:1px solid #475569;border-left:3.5px solid #0b6e99;background:#f8fafc;padding:3.5px 6px;border-radius:3px;">
+                  <div style="font-size:6.8pt;font-weight:700;color:#475569;text-transform:uppercase;">LVEDD (Diastole)</div>
+                  <div style="font-size:10.5pt;margin-top:1px;">${fmtTte1pFlag(m.edd, 3.9, 5.6, "cm")}</div>
+                </td>
+                <td style="width:25%;border:1px solid #475569;border-left:3.5px solid #0b6e99;background:#f8fafc;padding:3.5px 6px;border-radius:3px;">
+                  <div style="font-size:6.8pt;font-weight:700;color:#475569;text-transform:uppercase;">Left Atrium (AP)</div>
+                  <div style="font-size:10.5pt;margin-top:1px;">${fmtTte1pFlag(m.la, 2.7, 4.0, "cm")}</div>
+                </td>
+                <td style="width:25%;border:1px solid #475569;border-left:3.5px solid #0f3557;background:#f8fafc;padding:3.5px 6px;border-radius:3px;">
+                  <div style="font-size:6.8pt;font-weight:700;color:#475569;text-transform:uppercase;">Est. PASP / RVSP</div>
+                  <div style="font-size:10.5pt;margin-top:1px;">${fmtTte1pFlag(paspVal, null, 35, "mmHg")}</div>
+                </td>
+              </tr>
+            </table>
+
+            <!-- 2-Column Side-by-Side Clinical Body -->
+            <table style="width:100%;border-collapse:collapse;margin-bottom:7px;">
+              <tr>
+                <!-- Left Column: Quantitative Measurements -->
+                <td style="width:39%;vertical-align:top;padding-right:6px;">
+                  <div style="background:#0f3557;color:#ffffff;font-size:7.6pt;font-weight:800;padding:3px 6px;letter-spacing:0.3px;border:1px solid #0f3557;">1. QUANTITATIVE MEASUREMENTS</div>
+                  <table style="width:100%;border-collapse:collapse;font-size:7.6pt;border:1px solid #334155;">
+                    <tr style="background:#e2e8f0;font-weight:700;color:#0f172a;">
+                      <td style="padding:2.5px 4.5px;border:1px solid #94a3b8;width:44%;">Parameter</td>
+                      <td style="padding:2.5px 4.5px;border:1px solid #94a3b8;width:30%;text-align:center;">Result</td>
+                      <td style="padding:2.5px 4.5px;border:1px solid #94a3b8;width:26%;text-align:center;">Ref.</td>
+                    </tr>
+                    ${measRows.map((r, i) => `
+                      <tr style="background:${i % 2 === 1 ? "#f8fafc" : "#ffffff"};">
+                        <td style="padding:2.4px 4.5px;border:1px solid #cbd5e1;font-weight:600;color:#1e293b;">${r[0]}</td>
+                        <td style="padding:2.4px 4.5px;border:1px solid #cbd5e1;text-align:center;">${r[1]}</td>
+                        <td style="padding:2.4px 4.5px;border:1px solid #cbd5e1;text-align:center;color:#475569;font-size:7pt;">${r[2]}</td>
+                      </tr>`).join("")}
+                  </table>
+                  <div style="font-size:6.5pt;color:#475569;margin-top:2px;">* Out-of-range values marked <b><u>bold</u> [↑]/[↓]</b> for color &amp; B/W print clarity.</div>
+                </td>
+
+                <!-- Right Column: Structured 2D & Doppler Findings -->
+                <td style="width:61%;vertical-align:top;padding-left:2px;">
+                  <div style="background:#0b6e99;color:#ffffff;font-size:7.6pt;font-weight:800;padding:3px 6px;letter-spacing:0.3px;border:1px solid #0f3557;">2. 2D MORPHOLOGY &amp; DOPPLER ASSESSMENT</div>
+                  <table style="width:100%;border-collapse:collapse;font-size:7.5pt;border:1px solid #334155;margin-bottom:5px;">
+                    ${findRows.map((r, i) => `
+                      <tr style="background:${i % 2 === 1 ? "#f8fafc" : "#ffffff"};">
+                        <td style="padding:3.2px 5.5px;border:1px solid #cbd5e1;width:27%;font-weight:700;color:#0f3557;vertical-align:top;">${r[0]}</td>
+                        <td style="padding:3.2px 5.5px;border:1px solid #cbd5e1;color:#0f172a;line-height:1.24;vertical-align:top;">${escapeHtml(r[1])}</td>
+                      </tr>`).join("")}
+                  </table>
+
+                  <div style="background:#0f3557;color:#ffffff;font-size:7.4pt;font-weight:800;padding:2.5px 6px;letter-spacing:0.3px;border:1px solid #0f3557;">VALVE DOPPLER VELOCITIES &amp; GRADIENTS</div>
+                  <table style="width:100%;border-collapse:collapse;font-size:7.3pt;border:1px solid #334155;">
+                    <tr style="background:#e2e8f0;font-weight:700;color:#0f172a;">
+                      <td style="padding:2.2px 4.5px;border:1px solid #94a3b8;width:24%;">Valve</td>
+                      <td style="padding:2.2px 4.5px;border:1px solid #94a3b8;width:19%;text-align:center;">Vmax</td>
+                      <td style="padding:2.2px 4.5px;border:1px solid #94a3b8;width:19%;text-align:center;">Peak PG</td>
+                      <td style="padding:2.2px 4.5px;border:1px solid #94a3b8;width:19%;text-align:center;">Mean PG</td>
+                      <td style="padding:2.2px 4.5px;border:1px solid #94a3b8;width:19%;text-align:center;">Valve Area</td>
+                    </tr>
+                    ${valveDopplerRows.map((r, i) => `
+                      <tr style="background:${i % 2 === 1 ? "#f8fafc" : "#ffffff"};">
+                        <td style="padding:2.2px 4.5px;border:1px solid #cbd5e1;font-weight:700;color:#0f3557;">${r[0]}</td>
+                        <td style="padding:2.2px 4.5px;border:1px solid #cbd5e1;text-align:center;font-weight:600;">${escapeHtml(r[1])}</td>
+                        <td style="padding:2.2px 4.5px;border:1px solid #cbd5e1;text-align:center;font-weight:600;">${escapeHtml(r[2])}</td>
+                        <td style="padding:2.2px 4.5px;border:1px solid #cbd5e1;text-align:center;font-weight:600;">${escapeHtml(r[3])}</td>
+                        <td style="padding:2.2px 4.5px;border:1px solid #cbd5e1;text-align:center;font-weight:600;">${escapeHtml(r[4])}</td>
+                      </tr>`).join("")}
+                  </table>
+                </td>
+              </tr>
+            </table>
+
+            <!-- Section 3: Interpretive Conclusion & Recommendations -->
+            <div style="background:#0f3557;color:#ffffff;font-size:7.8pt;font-weight:800;padding:3px 7px;letter-spacing:0.3px;border:1px solid #0f3557;">3. INTERPRETIVE SUMMARY &amp; CONCLUSION</div>
+            <div style="border:1px solid #334155;border-top:none;border-left:3.5px solid #0f3557;background:#f8fafc;padding:6px 9px;min-height:92px;">
+              ${state.current.conclusionTitle ? `<div style="font-size:8.6pt;font-weight:800;color:#0f3557;text-decoration:underline;margin-bottom:3px;">${escapeHtml(state.current.conclusionTitle)}</div>` : ""}
+              <ul style="margin:0;padding-left:15px;font-size:8.1pt;line-height:1.35;color:#0f172a;">
+                ${(conc.length ? conc : ["Normal transthoracic echocardiographic study."]).map(c => `<li style="margin-bottom:2px;">${escapeHtml(c)}</li>`).join("")}
+              </ul>
+              ${state.current.summaryNote ? `<div style="margin-top:5px;padding-top:4px;border-top:1px dashed #64748b;font-size:7.8pt;color:#0f172a;"><b>Recommendation / Clinical Note:</b> <i>${escapeHtml(state.current.summaryNote)}</i></div>` : ""}
+            </div>
+          </div>
+
+          <!-- Compact Footer (Page 1 of 1) -->
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;border-top:1.5px solid #334155;padding-top:5px;margin-top:6px;">
+            <div style="font-size:7.3pt;color:#334155;line-height:1.3;">
+              <div style="font-weight:700;color:#0f172a;">${escapeHtml(brandFooter)}</div>
+              <div style="font-size:6.8pt;color:#475569;">Single-Page Adult TTE Report · Color &amp; B/W Print Optimized · Page 1 of 1</div>
+            </div>
+            <div style="text-align:right;font-size:8.2pt;line-height:1.3;">
+              <div style="font-weight:800;color:#0f3557;">Cardiologist Signature: <span style="color:#0f172a;">${escapeHtml(p.physician || "Reporting Cardiologist")}</span></div>
+              <div style="font-size:7.5pt;color:#334155;">Date: ${escapeHtml(dateStr)}</div>
+            </div>
+          </div>
+        </div>`;
+    }
+
     function generateActiveReportHTML() {
       if (state.reportStyle === "clinic") return generateClinicHTML();
       if (state.reportStyle === "egsc") return generateEgscHTML();
+      if (state.reportStyle === "tte1p") return generateTte1pHTML();
+      if (state.reportStyle === "pediatric") return generatePediatricHTML();
+      if (state.reportStyle === "tee") return generateTeeHTML();
       return generateHospitalHTML();
     }
 
@@ -2655,7 +4018,8 @@
       document.getElementById("print-only-container").innerHTML = html;
     }
 
-    function setReportStyle(style) {
+    function setReportStyle(style, skipConclusionSync) {
+      const prevStyle = state.reportStyle;
       state.reportStyle = style;
       saveStyleStorage();
       document.querySelectorAll(".style-btn").forEach(btn => {
@@ -2664,7 +4028,7 @@
         btn.classList.toggle("text-white", active);
         btn.classList.toggle("text-slate-300", !active);
       });
-      const labels = { hospital: "Standard Hospital", clinic: "Private Clinic", egsc: "Unified EgSC (2024)" };
+      const labels = { hospital: "Standard Hospital", clinic: "Private Clinic", egsc: "Unified EgSC (2024)", pediatric: "Pediatric / CHD (Z-Scores)", tee: "Transesophageal Echo (TEE)", tte1p: "Single-Page Adult TTE" };
       document.getElementById("active-style-pill").textContent = "Format: " + labels[style];
       document.getElementById("preview-style-label").textContent = labels[style];
       document.getElementById("brand-header-img").src = style === "clinic" ? CLINIC_LOGO_SRC : HOSPITAL_LOGO_SRC;
@@ -2675,6 +4039,12 @@
       });
       const egscDetails = document.getElementById("egsc-details-card");
       if (egscDetails && style === "egsc") egscDetails.open = true;
+      const modOf = (s) => (s === "pediatric" || s === "tee") ? s : "adult";
+      if (!skipConclusionSync && modOf(prevStyle) !== modOf(style)) {
+        state.manualTitleOverride = false;
+        syncMetricsToConclusion(true);
+        return;
+      }
       renderReportPreview();
     }
 
@@ -2735,6 +4105,8 @@
       next.measurements = { ...next.measurements, ...(tpl.data.measurements || {}) };
       next.morphology   = { ...next.morphology,   ...(tpl.data.morphology || {}) };
       next.doppler      = { ...next.doppler,      ...(tpl.data.doppler || {}) };
+      next.pediatric    = { ...next.pediatric,    ...(tpl.data.pediatric || {}) };
+      next.tee          = { ...next.tee,          ...(tpl.data.tee || {}) };
       next.conclusions  = tpl.data.conclusions && tpl.data.conclusions.length ? deepClone(tpl.data.conclusions) : ["", "", ""];
       next.summaryNote  = tpl.data.summaryNote || "";
       next.conclusionTitle = tpl.data.conclusionTitle || "";
@@ -2758,6 +4130,7 @@
       }
       state.activeTemplateName = tpl.name;
       syncFormFromState();
+      if (tpl.preferredStyle && state.reportStyle !== tpl.preferredStyle) setReportStyle(tpl.preferredStyle, true);
       showToast(`Loaded template: ${tpl.name}`);
     }
 
@@ -2831,7 +4204,80 @@
       showToast(`mPAP = ${mpap} mmHg (Chemla: 0.61 × PASP + 2).`);
     }
 
+
+    function computePediatricConclusionData() {
+      const ped = ensurePediatric();
+      const lc = (v) => (v || "").toLowerCase().trim();
+      const bsaNum = calcHaycockBSA(ped.weightKg, ped.heightCm) || parseFloat(ped.bsaHaycock);
+
+      const hasIas = lc(ped.iasStatus) && !lc(ped.iasStatus).includes("intact") && lc(ped.iasStatus) !== "none" && lc(ped.iasStatus) !== "no";
+      const hasIvs = lc(ped.ivsStatus) && !lc(ped.ivsStatus).includes("intact") && lc(ped.ivsStatus) !== "none" && lc(ped.ivsStatus) !== "no";
+      const hasPda = lc(ped.pdaStatus) && !lc(ped.pdaStatus).includes("closed") && !lc(ped.pdaStatus).includes("no pda") && lc(ped.pdaStatus) !== "none" && lc(ped.pdaStatus) !== "no";
+      const hasCoa = lc(ped.arch).includes("coarct") && !lc(ped.arch).includes("no coarct") && !lc(ped.arch).includes("without coarct");
+      const hasBav = lc(ped.avSummary).includes("bicuspid");
+      const hasAbnormalConn = (lc(ped.avConn) && !lc(ped.avConn).includes("concord")) || (lc(ped.vaConn) && !lc(ped.vaConn).includes("concord"));
+
+      const lesions = [];
+      if (hasAbnormalConn) lesions.push(`${ped.avConn} / ${ped.vaConn}`);
+      if (hasIvs) lesions.push(ped.ivsStatus);
+      if (hasIas) lesions.push(ped.iasStatus);
+      if (hasPda) lesions.push(ped.pdaStatus);
+      if (hasCoa) lesions.push("Aortic Coarctation");
+      if (hasBav) lesions.push("Bicuspid Aortic Valve");
+
+      const title = lesions.length
+        ? `Congenital Heart Disease — ${lesions.join(" + ")}:`
+        : "Normal Pediatric Echocardiogram:";
+
+      const bullets = [];
+      bullets.push(`Segmental anatomy: ${ped.situs || "Situs Solitus, Levocardia"}; ${ped.avConn || "AV Concordance"}; ${ped.vaConn || "VA Concordance"}; ${ped.arch || "left aortic arch with no coarctation"}.`);
+      bullets.push(`Venous & coronary connections: ${ped.venousSys || "normal systemic venous drainage"}; ${ped.venousPulm || "normal pulmonary venous drainage"}; ${ped.coronaries || "normal coronary origins"}.`);
+
+      const shuntParts = [];
+      if (hasIas) shuntParts.push(`${ped.iasStatus}${ped.iasSize ? ` (${ped.iasSize} mm)` : ""}${ped.iasShunt && lc(ped.iasShunt) !== "none" ? `, ${ped.iasShunt} shunt` : ""}${ped.iasNotes ? ` — ${ped.iasNotes}` : ""}`);
+      if (hasIvs) shuntParts.push(`${ped.ivsStatus}${ped.ivsSize ? ` (${ped.ivsSize} mm)` : ""}${ped.ivsShunt && lc(ped.ivsShunt) !== "none" ? `, ${ped.ivsShunt} shunt` : ""}${ped.ivsPg ? ` (Peak PG ${ped.ivsPg} mmHg)` : ""}`);
+      if (hasPda) shuntParts.push(`${ped.pdaStatus}${ped.pdaSize ? ` (${ped.pdaSize} mm)` : ""}${ped.pdaShunt && lc(ped.pdaShunt) !== "none" ? `, ${ped.pdaShunt} shunt` : ""}${ped.pdaPg ? ` (PG ${ped.pdaPg} mmHg)` : ""}`);
+      if (shuntParts.length) {
+        bullets.push(`Shunts: ${shuntParts.join("; ")}.`);
+      } else {
+        bullets.push("Intact interatrial and interventricular septa; no patent ductus arteriosus.");
+      }
+
+      const abnZ = [];
+      let measuredCount = 0;
+      Object.entries(PETTERSEN_Z_COEFFS).forEach(([key, cfg]) => {
+        if (ped[key]) {
+          measuredCount++;
+          const res = calcDetroitZ(key, ped[key], bsaNum);
+          if (res.z !== null && Math.abs(res.z) > 2.0) {
+            abnZ.push(`${cfg.label.replace(" (mm)", "")} ${ped[key]} mm (Z ${res.z >= 0 ? "+" : ""}${res.z.toFixed(2)})`);
+          }
+        }
+      });
+      if (abnZ.length) {
+        bullets.push(`Dimensions outside reference range for BSA (|Z| > 2.0): ${abnZ.join("; ")}.`);
+      } else if (measuredCount > 0) {
+        bullets.push("Measured cardiac chamber and great artery dimensions are within normal limits for Haycock BSA (all Z-scores within -2.0 to +2.0).");
+      } else {
+        bullets.push("Normal chamber dimensions and great artery proportions for age and body surface area.");
+      }
+
+      const funcBits = [];
+      if (ped.ef) funcBits.push(`LV EF ${ped.ef}%`);
+      if (ped.fs) funcBits.push(`FS ${ped.fs}%`);
+      if (ped.tapse) funcBits.push(`TAPSE ${ped.tapse} mm`);
+      bullets.push(`${ped.ventFunc || "Normal biventricular systolic function"}${funcBits.length ? ` (${funcBits.join(", ")})` : ""}; ${ped.ivcPeric || "no pericardial effusion"}.`);
+
+      const summary = lesions.length
+        ? `Pediatric cardiology follow-up recommended for ${lesions.join(", ")} with serial clinical and echocardiographic assessment.`
+        : "Structurally and functionally normal pediatric heart for age and BSA.";
+
+      return { title, bullets, summary };
+    }
+
     function computeConclusionTitle() {
+      if (state.reportStyle === "pediatric") return computePediatricConclusionData().title;
+      if (state.reportStyle === "tee") return computeTeeConclusionData().title;
       const m  = state.current.measurements || {};
       const mo = state.current.morphology || {};
       const d  = state.current.doppler || {};
@@ -2882,6 +4328,34 @@
     }
 
     function syncMetricsToConclusion(silent) {
+      if (state.reportStyle === "pediatric") {
+        const pedConc = computePediatricConclusionData();
+        state.current.conclusionTitle = pedConc.title;
+        state.current.conclusions = pedConc.bullets;
+        state.current.summaryNote = pedConc.summary;
+        const tEl = document.getElementById("f-conclusion-title");
+        if (tEl) tEl.value = pedConc.title;
+        const sEl = document.getElementById("f-summary-note");
+        if (sEl) sEl.value = pedConc.summary;
+        renderConclusionInputs();
+        renderReportPreview();
+        if (!silent) showToast("Synced Pediatric / CHD findings to Conclusion.");
+        return;
+      }
+      if (state.reportStyle === "tee") {
+        const teeConc = computeTeeConclusionData();
+        state.current.conclusionTitle = teeConc.title;
+        state.current.conclusions = teeConc.bullets;
+        state.current.summaryNote = teeConc.summary;
+        const tEl = document.getElementById("f-conclusion-title");
+        if (tEl) tEl.value = teeConc.title;
+        const sEl = document.getElementById("f-summary-note");
+        if (sEl) sEl.value = teeConc.summary;
+        renderConclusionInputs();
+        renderReportPreview();
+        if (!silent) showToast("Synced TEE findings to Conclusion.");
+        return;
+      }
       const m  = state.current.measurements || {};
       const mo = state.current.morphology || {};
       const d  = state.current.doppler || {};
@@ -3520,7 +4994,7 @@
             <p align="right" style="margin-top:10pt;font-size:10pt;font-weight:bold;line-height:1.3;">Much Obliged,<br/>${escapeHtml(p.physician || "Reporting Cardiologist")}<br/>MSc. Cardiology</p>
             ${cFtr}
           </div>`;
-      } else {
+      } else if (state.reportStyle === "egsc") {
         // Unified EgSC / EEWG 2024 Compact Strict 2-Page A4 Word Layout (Fig. 1A & Fig. 1B)
         const bullPng = await svgToPngDataUri(buildBullseyeSVG(186, false), 186, 186);
         const sv = computeEgscSeverities();
@@ -3819,6 +5293,513 @@
               </tr>
             </table>
           </div>`;
+      } else if (state.reportStyle === "pediatric") {
+        const ped = ensurePediatric();
+        const bsaNum = calcHaycockBSA(ped.weightKg, ped.heightCm) || parseFloat(ped.bsaHaycock);
+        const bsaStr = bsaNum && !isNaN(bsaNum) ? bsaNum.toFixed(2) : (ped.bsaHaycock || "—");
+        const accent = e.brandColor || "#0369a1";
+        const logoSrc = e.brandLogoData || HOSPITAL_LOGO_SRC;
+        const dateStr = `${escapeHtml(p.day || "__")} / ${escapeHtml(p.month || "__")} / ${escapeHtml(p.year || "____")}`;
+        const ageStr = p.age ? `${escapeHtml(p.age)} ${escapeHtml(ped.ageUnit || "Years")}` : "—";
+        const fn = "font-family:Calibri,Arial,sans-serif;";
+        const p0 = (txt, extra = "") => `<p style="${fn}margin:0pt;mso-margin-top-alt:0pt;mso-margin-bottom-alt:0pt;line-height:112%;${extra}">${txt}</p>`;
+        const td = `border:0.5pt solid #94a3b8;padding:1.5pt 4pt;${fn}font-size:7.6pt;vertical-align:middle;`;
+        const th = `border:0.5pt solid #475569;padding:2pt 4pt;background:#e2e8f0;${fn}font-size:7.6pt;font-weight:bold;color:#0f172a;`;
+
+        const wHdr = `
+          <table width="100%" cellspacing="0" cellpadding="2" style="border-bottom:2pt solid ${accent};margin-bottom:4pt;">
+            <tr>
+              <td width="9%" valign="middle"><img src="${logoSrc}" width="36" height="36" /></td>
+              <td width="59%" valign="middle">
+                ${p0("Pediatric &amp; Congenital Echocardiography Report", `font-size:11.5pt;font-weight:bold;color:${accent};`)}
+                ${p0(escapeHtml(e.brandTitle || "Cardiology & Echocardiography Clinic"), "font-size:8pt;color:#334155;")}
+              </td>
+              <td width="32%" align="right" valign="middle" dir="rtl" style="font-family:Tahoma,Arial,sans-serif;font-size:7.8pt;font-weight:bold;color:#1f3864;">
+                ${p0("تقرير موجات صوتية على القلب للأطفال<br/>وحدة أمراض القلب والعيوب الخلقية", "font-family:Tahoma,Arial,sans-serif;font-size:7.8pt;text-align:right;")}
+              </td>
+            </tr>
+          </table>`;
+
+        const zWordRows = Object.entries(PETTERSEN_Z_COEFFS).map(([key, cfg]) => {
+          const val = ped[key] || "";
+          const res = calcDetroitZ(key, val, bsaNum);
+          const expStr = res.meanMm ? `${res.meanMm.toFixed(1)} (${res.lowMm.toFixed(1)}-${res.highMm.toFixed(1)})` : "-";
+          let zCell = "-", zStyle = "color:#475569;text-align:center;";
+          if (res.z !== null) {
+            const abn = Math.abs(res.z) > 2.0;
+            zCell = `${res.z >= 0 ? "+" : ""}${res.z.toFixed(2)}${abn ? "*" : ""}`;
+            zStyle = abn ? "color:#b91c1c;font-weight:bold;background:#fef2f2;text-align:center;" : "color:#0f766e;font-weight:bold;text-align:center;";
+          }
+          return `<tr>
+            <td style="${td}font-weight:bold;">${p0(cfg.label, "font-size:7.3pt;")}</td>
+            <td style="${td}text-align:center;font-weight:bold;">${p0(escapeHtml(val || "-"), "font-size:7.3pt;text-align:center;")}</td>
+            <td style="${td}text-align:center;">${p0(expStr, "font-size:7.2pt;text-align:center;")}</td>
+            <td style="${td}${zStyle}">${p0(zCell, "font-size:7.3pt;text-align:center;")}</td>
+          </tr>`;
+        }).join("");
+
+        bodyHtml = `
+          <div class="Section1">
+            ${wHdr}
+            <table width="100%" cellspacing="0" cellpadding="2" style="border-collapse:collapse;margin-bottom:4pt;background:#f8fafc;">
+              <tr>
+                <td width="30%" style="${td}">${p0(`<b>Name:</b> ${escapeHtml(p.name || "-")}`, "font-size:7.5pt;")}</td>
+                <td width="22%" style="${td}">${p0(`<b>Age:</b> ${ageStr}`, "font-size:7.5pt;")}</td>
+                <td width="18%" style="${td}">${p0(`<b>Sex:</b> ${escapeHtml(p.sex || "-")}`, "font-size:7.5pt;")}</td>
+                <td width="30%" style="${td}">${p0(`<b>Date:</b> ${dateStr}`, "font-size:7.5pt;")}</td>
+              </tr>
+              <tr>
+                <td style="${td}">${p0(`<b>Wt:</b> ${escapeHtml(ped.weightKg || "-")} kg | <b>Ht:</b> ${escapeHtml(ped.heightCm || "-")} cm`, "font-size:7.4pt;")}</td>
+                <td style="${td}background:#eff6ff;">${p0(`<b>BSA (Haycock):</b> ${escapeHtml(bsaStr)} m2`, "font-size:7.4pt;color:#1e3a8a;")}</td>
+                <td style="${td}">${p0(`<b>HR:</b> ${escapeHtml(ped.hr || "-")} | <b>BP:</b> ${escapeHtml(ped.bp || "-")}`, "font-size:7.4pt;")}</td>
+                <td style="${td}">${p0(`<b>SpO2:</b> ${escapeHtml(ped.spo2Pre || "-")}% / ${escapeHtml(ped.spo2Post || "-")}%`, "font-size:7.4pt;")}</td>
+              </tr>
+              <tr>
+                <td colspan="2" style="${td}">${p0(`<b>Indication:</b> ${escapeHtml(ped.indication || "-")}`, "font-size:7.4pt;")}</td>
+                <td style="${td}">${p0(`<b>State:</b> ${escapeHtml(ped.sedation || "Awake")} / ${escapeHtml(ped.window || "Good")}`, "font-size:7.3pt;")}</td>
+                <td style="${td}">${p0(`<b>Ref. Dr:</b> ${escapeHtml(p.referral || "-")}`, "font-size:7.4pt;")}</td>
+              </tr>
+            </table>
+
+            <table width="100%" cellspacing="0" cellpadding="2" style="border-collapse:collapse;margin-bottom:4pt;">
+              <tr><td colspan="3" style="background:#1f3864;color:#ffffff;padding:2pt 5pt;${fn}font-size:7.8pt;font-weight:bold;">${p0("1. SEQUENTIAL SEGMENTAL ANALYSIS", "color:#ffffff;font-weight:bold;font-size:7.8pt;")}</td></tr>
+              <tr>
+                <td width="33%" style="${td}">${p0(`<b>Situs:</b> ${escapeHtml(ped.situs || "Situs Solitus")}`, "font-size:7.3pt;")}</td>
+                <td width="33%" style="${td}">${p0(`<b>AV:</b> ${escapeHtml(ped.avConn || "AV Concordance")}`, "font-size:7.3pt;")}</td>
+                <td width="34%" style="${td}">${p0(`<b>VA:</b> ${escapeHtml(ped.vaConn || "VA Concordance")}`, "font-size:7.3pt;")}</td>
+              </tr>
+              <tr>
+                <td style="${td}">${p0(`<b>Sys. Veins:</b> ${escapeHtml(ped.venousSys || "Normal SVC/IVC")}`, "font-size:7.2pt;")}</td>
+                <td style="${td}">${p0(`<b>Pulm. Veins:</b> ${escapeHtml(ped.venousPulm || "4 PVs to LA")}`, "font-size:7.2pt;")}</td>
+                <td style="${td}">${p0(`<b>Arch:</b> ${escapeHtml(ped.arch || "Left arch, no CoA")}`, "font-size:7.2pt;")}</td>
+              </tr>
+              <tr><td colspan="3" style="${td}">${p0(`<b>Coronaries:</b> ${escapeHtml(ped.coronaries || "Normal LCA & RCA origins")}`, "font-size:7.2pt;")}</td></tr>
+            </table>
+
+            <table width="100%" cellspacing="0" cellpadding="1" style="border-collapse:collapse;margin-bottom:4pt;">
+              <tr><td colspan="4" style="background:${accent};color:#ffffff;padding:2pt 5pt;${fn}font-size:7.8pt;font-weight:bold;">${p0("2. QUANTITATIVE DIMENSIONS (mm) &amp; DETROIT Z-SCORES (Pettersen et al., JASE 2008)", "color:#ffffff;font-weight:bold;font-size:7.8pt;")}</td></tr>
+              <tr>
+                <th width="36%" align="left" style="${th}">${p0("Cardiac Structure", "font-size:7.4pt;")}</th>
+                <th width="18%" align="center" style="${th}">${p0("Measured (mm)", "font-size:7.4pt;text-align:center;")}</th>
+                <th width="28%" align="center" style="${th}">${p0("Expected Mean (+/-2SD)", "font-size:7.4pt;text-align:center;")}</th>
+                <th width="18%" align="center" style="${th}">${p0("Z-Score", "font-size:7.4pt;text-align:center;")}</th>
+              </tr>
+              ${zWordRows}
+            </table>
+
+            <table width="100%" cellspacing="0" cellpadding="2" style="border-collapse:collapse;background:#f0f9ff;margin-bottom:2pt;">
+              <tr>
+                <td width="33%" align="center" style="${td}">${p0(`<b>LV EF:</b> ${escapeHtml(ped.ef || "-")} %`, "font-size:7.6pt;text-align:center;")}</td>
+                <td width="33%" align="center" style="${td}">${p0(`<b>LV FS:</b> ${escapeHtml(ped.fs || "-")} %`, "font-size:7.6pt;text-align:center;")}</td>
+                <td width="34%" align="center" style="${td}">${p0(`<b>TAPSE:</b> ${escapeHtml(ped.tapse || "-")} mm`, "font-size:7.6pt;text-align:center;")}</td>
+              </tr>
+            </table>
+            ${p0("* Z-scores marked with * indicate |Z| > 2.0 for Haycock BSA. (Page 1 of 2)", "font-size:6.8pt;color:#64748b;")}
+
+            ${pageBreak}
+
+            ${wHdr}
+            <table width="100%" cellspacing="0" cellpadding="2" style="border-collapse:collapse;margin-bottom:6pt;">
+              <tr><td colspan="5" style="background:#1f3864;color:#ffffff;padding:2.5pt 5pt;">${p0("3. INTRACARDIAC &amp; GREAT-VESSEL SHUNTS", "color:#ffffff;font-weight:bold;font-size:8pt;")}</td></tr>
+              <tr>
+                <th width="24%" align="left" style="${th}">${p0("Structure", "font-size:7.5pt;")}</th>
+                <th width="22%" align="left" style="${th}">${p0("Status / Type", "font-size:7.5pt;")}</th>
+                <th width="12%" align="center" style="${th}">${p0("Size (mm)", "font-size:7.5pt;text-align:center;")}</th>
+                <th width="20%" align="left" style="${th}">${p0("Shunt", "font-size:7.5pt;")}</th>
+                <th width="22%" align="left" style="${th}">${p0("Gradient / Rims", "font-size:7.5pt;")}</th>
+              </tr>
+              <tr>
+                <td style="${td}font-weight:bold;">${p0("Interatrial Septum (IAS)", "font-size:7.5pt;")}</td>
+                <td style="${td}">${p0(escapeHtml(ped.iasStatus || "Intact"), "font-size:7.5pt;")}</td>
+                <td style="${td}text-align:center;">${p0(escapeHtml(ped.iasSize || "-"), "font-size:7.5pt;text-align:center;")}</td>
+                <td style="${td}">${p0(escapeHtml(ped.iasShunt || "None"), "font-size:7.5pt;")}</td>
+                <td style="${td}">${p0(escapeHtml(ped.iasNotes || "-"), "font-size:7.4pt;")}</td>
+              </tr>
+              <tr>
+                <td style="${td}font-weight:bold;">${p0("Interventricular Septum (IVS)", "font-size:7.5pt;")}</td>
+                <td style="${td}">${p0(escapeHtml(ped.ivsStatus || "Intact"), "font-size:7.5pt;")}</td>
+                <td style="${td}text-align:center;">${p0(escapeHtml(ped.ivsSize || "-"), "font-size:7.5pt;text-align:center;")}</td>
+                <td style="${td}">${p0(escapeHtml(ped.ivsShunt || "None"), "font-size:7.5pt;")}</td>
+                <td style="${td}">${p0(ped.ivsPg ? `Peak PG: ${escapeHtml(ped.ivsPg)} mmHg` : "-", "font-size:7.4pt;")}</td>
+              </tr>
+              <tr>
+                <td style="${td}font-weight:bold;">${p0("Ductus Arteriosus (PDA)", "font-size:7.5pt;")}</td>
+                <td style="${td}">${p0(escapeHtml(ped.pdaStatus || "Closed"), "font-size:7.5pt;")}</td>
+                <td style="${td}text-align:center;">${p0(escapeHtml(ped.pdaSize || "-"), "font-size:7.5pt;text-align:center;")}</td>
+                <td style="${td}">${p0(escapeHtml(ped.pdaShunt || "None"), "font-size:7.5pt;")}</td>
+                <td style="${td}">${p0(ped.pdaPg ? `PG: ${escapeHtml(ped.pdaPg)} mmHg` : "-", "font-size:7.4pt;")}</td>
+              </tr>
+            </table>
+
+            <table width="100%" cellspacing="0" cellpadding="2" style="border-collapse:collapse;margin-bottom:7pt;">
+              <tr><td colspan="2" style="background:${accent};color:#ffffff;padding:2.5pt 5pt;">${p0("4. VALVES, OUTFLOW TRACTS, FUNCTION &amp; PERICARDIUM", "color:#ffffff;font-weight:bold;font-size:8pt;")}</td></tr>
+              <tr><td width="28%" style="${td}font-weight:bold;background:#f8fafc;">${p0("Mitral Valve", "font-size:7.6pt;")}</td><td style="${td}">${p0(escapeHtml(ped.mvSummary || "Normal leaflets; no MR; no MS"), "font-size:7.6pt;")}</td></tr>
+              <tr><td style="${td}font-weight:bold;background:#f8fafc;">${p0("Tricuspid Valve &amp; RVSP", "font-size:7.6pt;")}</td><td style="${td}">${p0(escapeHtml(ped.tvSummary || "Normal; trivial TR; normal RVSP"), "font-size:7.6pt;")}</td></tr>
+              <tr><td style="${td}font-weight:bold;background:#f8fafc;">${p0("Aortic Valve &amp; LVOT", "font-size:7.6pt;")}</td><td style="${td}">${p0(escapeHtml(ped.avSummary || "Trileaflet; no AR; no LVOT obstruction"), "font-size:7.6pt;")}</td></tr>
+              <tr><td style="${td}font-weight:bold;background:#f8fafc;">${p0("Pulmonary Valve &amp; RVOT", "font-size:7.6pt;")}</td><td style="${td}">${p0(escapeHtml(ped.pvSummary || "Normal trileaflet; trivial PR; no stenosis"), "font-size:7.6pt;")}</td></tr>
+              <tr><td style="${td}font-weight:bold;background:#f8fafc;">${p0("Biventricular Function", "font-size:7.6pt;")}</td><td style="${td}">${p0(escapeHtml(ped.ventFunc || "Normal LV & RV systolic function"), "font-size:7.6pt;")}</td></tr>
+              <tr><td style="${td}font-weight:bold;background:#f8fafc;">${p0("IVC &amp; Pericardium", "font-size:7.6pt;")}</td><td style="${td}">${p0(escapeHtml(ped.ivcPeric || "Normal IVC; no pericardial effusion"), "font-size:7.6pt;")}</td></tr>
+            </table>
+
+            ${p0("5. INTERPRETIVE SUMMARY &amp; CONCLUSION:", `${fn}font-size:8.6pt;font-weight:bold;color:#1f3864;margin-bottom:2pt;`)}
+            <table width="100%" cellspacing="0" cellpadding="4" style="border:0.75pt solid #cbd5e1;background:#fafcff;margin-bottom:6pt;">
+              <tr><td style="${fn}padding:5pt;">
+                ${titleLine ? p0(escapeHtml(titleLine), "font-weight:bold;font-size:8.5pt;color:#1f3864;text-decoration:underline;margin-bottom:2pt;") : ""}
+                ${conc.length ? conc.map(c => p0(`&bull; ${escapeHtml(c)}`, "font-size:8.2pt;line-height:122%;margin-left:8pt;margin-bottom:1.5pt;")).join("") : p0("&nbsp;")}
+              </td></tr>
+            </table>
+
+            ${p0("RECOMMENDATIONS / FOLLOW-UP PLAN:", `${fn}font-size:8.4pt;font-weight:bold;color:#1f3864;margin-bottom:2pt;`)}
+            <p style="${fn}border-bottom:0.75pt dashed #64748b;padding:2pt 4pt;font-size:8.3pt;font-weight:bold;font-style:italic;margin-top:0pt;margin-bottom:8pt;line-height:118%;">
+              ${escapeHtml(summaryLine || "-").replace(/\n/g, "<br/>")}
+            </p>
+
+            <table width="100%" cellspacing="0" cellpadding="2" style="margin-top:6pt;border-top:0.75pt solid #cbd5e1;">
+              <tr>
+                <td width="60%" valign="bottom" style="${fn}font-size:7.4pt;color:#334155;">
+                  ${p0(escapeHtml(e.brandFooter || "Cardiology & Echocardiography Unit"), "font-size:7.5pt;")}
+                  ${p0("Haycock BSA | Detroit Z-Scores (Pettersen et al., JASE 2008) | Page 2 of 2", "font-size:6.8pt;color:#64748b;")}
+                </td>
+                <td width="40%" align="right" valign="bottom" style="${fn}font-size:8.4pt;font-weight:bold;color:#1f3864;">
+                  ${p0(`Reporting Cardiologist: <span style="color:#0f172a;">${escapeHtml(p.physician || "Reporting Cardiologist")}</span><br/>Date: ${dateStr}`, "font-size:8.4pt;text-align:right;line-height:130%;")}
+                </td>
+              </tr>
+            </table>
+          </div>`;
+      } else if (state.reportStyle === "tee") {
+        const t = ensureTee();
+        const accent = e.brandColor || "#3730a3";
+        const logoSrc = e.brandLogoData || HOSPITAL_LOGO_SRC;
+        const dateStr = `${escapeHtml(p.day || "__")} / ${escapeHtml(p.month || "__")} / ${escapeHtml(p.year || "____")}`;
+        const fn = "font-family:Calibri,Arial,sans-serif;";
+        const p0 = (txt, extra = "") => `<p style="${fn}margin:0pt;mso-margin-top-alt:0pt;mso-margin-bottom-alt:0pt;line-height:112%;${extra}">${txt}</p>`;
+        const td = `border:0.5pt solid #94a3b8;padding:2pt 5pt;${fn}font-size:7.8pt;vertical-align:middle;`;
+        const lbl = `${td}font-weight:bold;background:#f8fafc;`;
+        const velNum = parseFloat(t.laaVel);
+        const velStr = !isNaN(velNum) && velNum > 0
+          ? `${velNum} cm/s (${velNum < 20 ? "Severe Stasis / High Risk" : velNum < 40 ? "Reduced" : "Normal >=40"})`
+          : "-";
+
+        const wHdr = `
+          <table width="100%" cellspacing="0" cellpadding="2" style="border-bottom:2pt solid ${accent};margin-bottom:5pt;">
+            <tr>
+              <td width="9%" valign="middle"><img src="${logoSrc}" width="36" height="36" /></td>
+              <td width="59%" valign="middle">
+                ${p0("Transesophageal Echocardiography (TEE) Report", `font-size:11.5pt;font-weight:bold;color:${accent};`)}
+                ${p0(escapeHtml(e.brandTitle || "Cardiology & Echocardiography Clinic"), "font-size:8pt;color:#334155;")}
+              </td>
+              <td width="32%" align="right" valign="middle" dir="rtl" style="font-family:Tahoma,Arial,sans-serif;font-size:7.8pt;font-weight:bold;color:#1f3864;">
+                ${p0("تقرير موجات صوتية على القلب بالمنظار<br/>وحدة أمراض القلب والأوعية الدموية", "font-family:Tahoma,Arial,sans-serif;font-size:7.8pt;text-align:right;")}
+              </td>
+            </tr>
+          </table>`;
+
+        bodyHtml = `
+          <div class="Section1">
+            ${wHdr}
+            <table width="100%" cellspacing="0" cellpadding="2" style="border-collapse:collapse;margin-bottom:5pt;background:#f8fafc;">
+              <tr>
+                <td width="32%" style="${td}">${p0(`<b>Name:</b> ${escapeHtml(p.name || "-")}`, "font-size:7.8pt;")}</td>
+                <td width="18%" style="${td}">${p0(`<b>Age:</b> ${escapeHtml(p.age || "-")} yrs`, "font-size:7.8pt;")}</td>
+                <td width="18%" style="${td}">${p0(`<b>Sex:</b> ${escapeHtml(p.sex || "-")}`, "font-size:7.8pt;")}</td>
+                <td width="32%" style="${td}">${p0(`<b>Date:</b> ${dateStr}`, "font-size:7.8pt;")}</td>
+              </tr>
+              <tr>
+                <td colspan="3" style="${td}">${p0(`<b>Indication:</b> ${escapeHtml(t.indication || "-")}`, "font-size:7.8pt;")}</td>
+                <td style="${td}">${p0(`<b>Ref. Dr:</b> ${escapeHtml(p.referral || "-")}`, "font-size:7.8pt;")}</td>
+              </tr>
+            </table>
+
+            <table width="100%" cellspacing="0" cellpadding="2" style="border-collapse:collapse;margin-bottom:6pt;">
+              <tr><td colspan="3" style="background:#1f3864;color:#ffffff;padding:2.5pt 5pt;">${p0("1. PROCEDURAL SAFETY, SEDATION &amp; PROBE DOCUMENTATION (ASE 2025)", "color:#ffffff;font-weight:bold;font-size:8pt;")}</td></tr>
+              <tr>
+                <td width="34%" style="${td}">${p0(`<b>NPO:</b> ${escapeHtml(t.fasting || "-")}`, "font-size:7.6pt;")}</td>
+                <td colspan="2" style="${td}">${p0(`<b>Consent &amp; Screening:</b> ${escapeHtml(t.consent || "-")}`, "font-size:7.6pt;")}</td>
+              </tr>
+              <tr>
+                <td style="${td}">${p0(`<b>Topical:</b> ${escapeHtml(t.anesthesia || "-")}`, "font-size:7.6pt;")}</td>
+                <td colspan="2" style="${td}">${p0(`<b>IV Sedation:</b> ${escapeHtml(t.sedation || "-")}`, "font-size:7.6pt;")}</td>
+              </tr>
+              <tr>
+                <td style="${td}">${p0(`<b>BP / HR:</b> ${escapeHtml(t.bp || "-")} | ${escapeHtml(t.hr || "-")} bpm`, "font-size:7.6pt;")}</td>
+                <td width="33%" style="${td}">${p0(`<b>Rhythm:</b> ${escapeHtml(t.rhythm || "-")}`, "font-size:7.6pt;")}</td>
+                <td width="33%" style="${td}">${p0(`<b>SpO2:</b> ${escapeHtml(t.spo2 || "-")}`, "font-size:7.6pt;")}</td>
+              </tr>
+              <tr>
+                <td style="${td}">${p0(`<b>Probe:</b> ${escapeHtml(t.probeType || "-")}`, "font-size:7.6pt;")}</td>
+                <td style="${td}">${p0(`<b>Intubation:</b> ${escapeHtml(t.intubation || "-")}`, "font-size:7.6pt;")}</td>
+                <td style="${td}">${p0(`<b>Quality:</b> ${escapeHtml(t.quality || "Good")}`, "font-size:7.6pt;")}</td>
+              </tr>
+              <tr>
+                <td colspan="2" style="${td}">${p0(`<b>Probe Levels:</b> ${escapeHtml(t.views || "UE, ME, DE, TG, DT")}`, "font-size:7.6pt;")}</td>
+                <td style="${td}background:#f0fdf4;">${p0(`<b>Complications:</b> ${escapeHtml(t.complications || "None")}`, "font-size:7.6pt;")}</td>
+              </tr>
+            </table>
+
+            <table width="100%" cellspacing="0" cellpadding="2" style="border-collapse:collapse;margin-bottom:6pt;">
+              <tr><td colspan="2" style="background:${accent};color:#ffffff;padding:2.5pt 5pt;">${p0("2. LEFT ATRIUM, LEFT ATRIAL APPENDAGE (LAA) &amp; PULMONARY VEINS", "color:#ffffff;font-weight:bold;font-size:8pt;")}</td></tr>
+              <tr><td width="30%" style="${td}font-weight:bold;background:#eef2ff;">${p0("LAA Thrombus (0-135 deg / 3D)", "font-size:7.8pt;")}</td><td style="${td}font-weight:bold;">${p0(escapeHtml(t.laaThrombus || "Absent"), "font-size:7.8pt;")}</td></tr>
+              <tr><td style="${lbl}">${p0("LAA Emptying Velocity (PW)", "font-size:7.7pt;")}</td><td style="${td}font-weight:bold;">${p0(escapeHtml(velStr), "font-size:7.7pt;")}</td></tr>
+              <tr><td style="${lbl}">${p0("Spontaneous Echo Contrast", "font-size:7.7pt;")}</td><td style="${td}">${p0(escapeHtml(t.laSec || "None"), "font-size:7.7pt;")}</td></tr>
+              <tr><td style="${lbl}">${p0("LA &amp; LAA Morphology", "font-size:7.7pt;")}</td><td style="${td}">${p0(`${escapeHtml(t.laSize || "-")} | ${escapeHtml(t.laaMorph || "-")}`, "font-size:7.7pt;")}</td></tr>
+              <tr><td style="${lbl}">${p0("Pulmonary Veins", "font-size:7.7pt;")}</td><td style="${td}">${p0(escapeHtml(t.pulmVeins || "-"), "font-size:7.7pt;")}</td></tr>
+            </table>
+
+            <table width="100%" cellspacing="0" cellpadding="2" style="border-collapse:collapse;margin-bottom:4pt;">
+              <tr><td colspan="2" style="background:#1f3864;color:#ffffff;padding:2.5pt 5pt;">${p0("3. INTERATRIAL SEPTUM (IAS) &amp; AGITATED SALINE (BUBBLE) STUDY", "color:#ffffff;font-weight:bold;font-size:8pt;")}</td></tr>
+              <tr><td width="30%" style="${lbl}">${p0("IAS Morphology / ASA", "font-size:7.7pt;")}</td><td style="${td}">${p0(escapeHtml(t.iasMorph || "Intact"), "font-size:7.7pt;")}</td></tr>
+              <tr><td style="${lbl}">${p0("PFO / ASD &amp; Color Doppler", "font-size:7.7pt;")}</td><td style="${td}">${p0(escapeHtml(t.iasDefect || "None"), "font-size:7.7pt;")}</td></tr>
+              <tr><td style="${lbl}">${p0("Agitated Saline Study", "font-size:7.7pt;")}</td><td style="${td}">${p0(escapeHtml(t.bubbleStudy || "Not performed"), "font-size:7.7pt;")}</td></tr>
+              <tr><td style="${lbl}">${p0("Closure Rims / Notes", "font-size:7.7pt;")}</td><td style="${td}">${p0(escapeHtml(t.iasRims || "-"), "font-size:7.7pt;")}</td></tr>
+            </table>
+            ${p0("ASE 2025 Standardized TEE Reporting | 5-Level Protocol (UE/ME/DE/TG/DT) | Page 1 of 2", "font-size:6.8pt;color:#64748b;")}
+
+            ${pageBreak}
+
+            ${wHdr}
+            <table width="100%" cellspacing="0" cellpadding="2" style="border-collapse:collapse;margin-bottom:6pt;">
+              <tr><td colspan="2" style="background:${accent};color:#ffffff;padding:2.5pt 5pt;">${p0("4. VALVES (2D/3D), PROSTHETICS &amp; INFECTIVE ENDOCARDITIS CHECKLIST", "color:#ffffff;font-weight:bold;font-size:8pt;")}</td></tr>
+              <tr><td width="28%" style="${lbl}">${p0("Mitral Valve (A1-A3/P1-P3)", "font-size:7.7pt;")}</td><td style="${td}">${p0(escapeHtml(t.mvSummary || "-"), "font-size:7.7pt;")}</td></tr>
+              <tr><td style="${lbl}">${p0("Aortic Valve &amp; Root", "font-size:7.7pt;")}</td><td style="${td}">${p0(escapeHtml(t.avSummary || "-"), "font-size:7.7pt;")}</td></tr>
+              <tr><td style="${lbl}">${p0("TV / PV &amp; CIED Leads", "font-size:7.7pt;")}</td><td style="${td}">${p0(escapeHtml(t.tvPvSummary || "-"), "font-size:7.7pt;")}</td></tr>
+              <tr><td style="${lbl}">${p0("Prosthetic Valve / PVL", "font-size:7.7pt;")}</td><td style="${td}">${p0(escapeHtml(t.prostheticStatus || "No prosthetic valves"), "font-size:7.7pt;")}</td></tr>
+              <tr><td style="${td}font-weight:bold;background:#fff1f2;color:#881337;">${p0("IE - Vegetations", "font-size:7.7pt;")}</td><td style="${td}font-weight:bold;">${p0(escapeHtml(t.ieVegetations || "Absent"), "font-size:7.7pt;")}</td></tr>
+              <tr><td style="${td}font-weight:bold;background:#fff1f2;color:#881337;">${p0("IE - Abscess / Perforation", "font-size:7.7pt;")}</td><td style="${td}">${p0(escapeHtml(t.ieComplications || "None"), "font-size:7.7pt;")}</td></tr>
+            </table>
+
+            <table width="100%" cellspacing="0" cellpadding="2" style="border-collapse:collapse;margin-bottom:6pt;">
+              <tr><td colspan="2" style="background:#1f3864;color:#ffffff;padding:2.5pt 5pt;">${p0("5. VENTRICULAR FUNCTION, PERICARDIUM &amp; THORACIC AORTA", "color:#ffffff;font-weight:bold;font-size:8pt;")}</td></tr>
+              <tr><td width="28%" style="${lbl}">${p0("Chambers &amp; Pericardium", "font-size:7.7pt;")}</td><td style="${td}">${p0(escapeHtml(t.chambersFunc || "-"), "font-size:7.7pt;")}</td></tr>
+              <tr><td style="${lbl}">${p0("Thoracic Aorta Dimensions", "font-size:7.7pt;")}</td><td style="${td}">${p0(escapeHtml(t.aortaDims || "-"), "font-size:7.7pt;")}</td></tr>
+              <tr><td style="${lbl}">${p0("Aortic Atheroma Grade", "font-size:7.7pt;")}</td><td style="${td}">${p0(escapeHtml(t.aortaAtheroma || "-"), "font-size:7.7pt;")}</td></tr>
+              <tr><td style="${lbl}">${p0("Dissection / IMH / PAU", "font-size:7.7pt;")}</td><td style="${td}">${p0(escapeHtml(t.aortaAcute || "None"), "font-size:7.7pt;")}</td></tr>
+            </table>
+
+            ${p0("6. INTERPRETIVE SUMMARY &amp; CONCLUSION:", `${fn}font-size:8.6pt;font-weight:bold;color:#1f3864;margin-bottom:2pt;`)}
+            <table width="100%" cellspacing="0" cellpadding="4" style="border:0.75pt solid #cbd5e1;background:#fafcff;margin-bottom:5pt;">
+              <tr><td style="${fn}padding:5pt;">
+                ${titleLine ? p0(escapeHtml(titleLine), "font-weight:bold;font-size:8.4pt;color:#1f3864;text-decoration:underline;margin-bottom:2pt;") : ""}
+                ${conc.length ? conc.map(c => p0(`&bull; ${escapeHtml(c)}`, "font-size:8.1pt;line-height:120%;margin-left:8pt;margin-bottom:1.5pt;")).join("") : p0("&nbsp;")}
+              </td></tr>
+            </table>
+
+            ${p0("RECOMMENDATIONS:", `${fn}font-size:8.3pt;font-weight:bold;color:#1f3864;margin-bottom:2pt;`)}
+            <p style="${fn}border-bottom:0.75pt dashed #64748b;padding:2pt 4pt;font-size:8.2pt;font-weight:bold;font-style:italic;margin-top:0pt;margin-bottom:5pt;line-height:118%;">
+              ${escapeHtml(summaryLine || "-").replace(/\n/g, "<br/>")}
+            </p>
+
+            <table width="100%" cellspacing="0" cellpadding="2" style="border-collapse:collapse;background:#f8fafc;margin-bottom:6pt;">
+              <tr><td width="50%" style="${td}">${p0(`<b>Prior Comparison:</b> ${escapeHtml(t.priorComparison || "-")}`, "font-size:7.4pt;")}</td><td width="50%" style="${td}">${p0(`<b>Critical Alert Log:</b> ${escapeHtml(t.criticalComm || "Routine")}`, "font-size:7.4pt;")}</td></tr>
+              <tr><td colspan="2" style="${td}">${p0(`<b>Post-Procedure Recovery:</b> ${escapeHtml(t.recovery || "-")}`, "font-size:7.4pt;")}</td></tr>
+            </table>
+
+            <table width="100%" cellspacing="0" cellpadding="2" style="border-top:0.75pt solid #cbd5e1;">
+              <tr>
+                <td width="60%" valign="bottom" style="${fn}font-size:7.4pt;color:#334155;">
+                  ${p0(escapeHtml(e.brandFooter || "Cardiology & Echocardiography Unit"), "font-size:7.5pt;")}
+                  ${p0("ASE 2025 Standardized Adult TEE Report | Page 2 of 2", "font-size:6.8pt;color:#64748b;")}
+                </td>
+                <td width="40%" align="right" valign="bottom" style="${fn}font-size:8.4pt;font-weight:bold;color:#1f3864;">
+                  ${p0(`Operator Signature: <span style="color:#0f172a;">${escapeHtml(p.physician || "Reporting Cardiologist")}</span><br/>Date: ${dateStr}`, "font-size:8.4pt;text-align:right;line-height:130%;")}
+                </td>
+              </tr>
+            </table>
+          </div>`;
+      } else if (state.reportStyle === "tte1p") {
+        const logoSrc = e.brandLogoData || HOSPITAL_LOGO_SRC;
+        const dateStr = `${escapeHtml(p.day || "__")} / ${escapeHtml(p.month || "__")} / ${escapeHtml(p.year || "____")}`;
+        const fn = "font-family:Calibri,Arial,sans-serif;";
+        const p0 = (txt, extra = "") => `<p style="${fn}margin:0;padding:0;${extra}">${txt}</p>`;
+        const brandTitle = e.brandTitle || "Cardiology & Echocardiography Unit";
+        const brandFooter = e.brandFooter || brandTitle;
+        const efVal = m.ef || e.efBiplane || "";
+        const paspVal = d.pv_rvsp || "";
+        const indLine = joinNonEmpty([
+          e.indication ? `Indication: ${e.indication}` : "",
+          e.rhythm ? `Rhythm: ${e.rhythm}` : "",
+          e.bp ? `BP: ${e.bp}` : "",
+          e.hr ? `HR: ${e.hr} bpm` : ""
+        ], " | ") || "Standard Adult Transthoracic Echocardiogram";
+
+        const wFlag = (valStr, low, high, unit) => {
+          const s = (valStr || "").toString().trim();
+          if (!s) return "—";
+          const n = parseFloat(s.replace(/[^0-9.\-]/g, ""));
+          if (/^n$/i.test(s)) return "<b>Normal</b>";
+          const u = (!isNaN(n) && unit && !s.toLowerCase().includes(unit.toLowerCase().trim())) ? " " + unit : "";
+          if (!isNaN(n) && high !== null && n > high) return `<b style="color:#991b1b;text-decoration:underline;">${escapeHtml(s + u)} [↑]</b>`;
+          if (!isNaN(n) && low !== null && n < low) return `<b style="color:#991b1b;text-decoration:underline;">${escapeHtml(s + u)} [↓]</b>`;
+          return `<b>${escapeHtml(s + u)}</b>`;
+        };
+
+        const measRows = [
+          ["Aortic Root", wFlag(m.ao, 2.0, 3.7, "cm"), "2.0–3.7 cm"],
+          ["Left Atrium", wFlag(m.la, 2.7, 4.0, "cm"), "2.7–4.0 cm"],
+          ["IVSd", wFlag(m.ivsd, 0.6, 1.1, "cm"), "0.6–1.1 cm"],
+          ["LVEDD", wFlag(m.edd, 3.9, 5.6, "cm"), "3.9–5.6 cm"],
+          ["LVESD", wFlag(m.esd, 2.0, 3.8, "cm"), "2.0–3.8 cm"],
+          ["LVPWd", wFlag(m.pwd, 0.6, 1.1, "cm"), "0.6–1.1 cm"],
+          ["FS", wFlag(m.fs, 28, 44, "%"), "28–44 %"],
+          ["LVEF", wFlag(efVal, 55, null, "%"), ">=55 %"],
+          ["RVD", wFlag(m.rvd, null, 3.0, "cm"), "<3.0 cm"],
+          ["EPSS", wFlag(m.epss, null, 0.7, "cm"), "<0.7 cm"],
+          e.tapse ? ["TAPSE", wFlag(e.tapse, 17, null, "mm"), ">=17 mm"] : ["MVA", wFlag(m.mva || d.mv_mva, 4.0, null, "cm²"), "4.0–6.0"],
+          ["MV E/A", wFlag(d.mv_ea, 0.8, 2.0, ""), "0.8–2.0"],
+          ["E/e′", wFlag(e.eOverE || d.mv_eprime, null, 14, ""), "<14"],
+          ["AV Vel / PG", escapeHtml(joinNonEmpty([d.av_pvs ? d.av_pvs + " m/s" : "", d.av_pgmax ? d.av_pgmax + " mmHg" : ""], " / ") || "—"), "<2.0 m/s"],
+          ["Est. PASP", wFlag(paspVal, null, 35, "mmHg"), "<35 mmHg"]
+        ];
+
+        const fmtPgW = (mx, mn) => (mx || mn) ? `${mx || "—"} / ${mn || "—"}` : "—";
+        const mvSummary = joinNonEmpty([mo.mv_thickness, mo.mv_motion, mo.mv_calc ? `Calc: ${mo.mv_calc}` : "", d.mv_mr && !/^no$/i.test(d.mv_mr.trim()) ? `MR: ${d.mv_mr_deg || d.mv_mr}` : (d.mv_mr ? "No significant MR" : ""), d.mv_pvd ? `Vmax ${d.mv_pvd} m/s` : "", (d.mv_pgmax || d.mv_pgmean) ? `PG ${fmtPgW(d.mv_pgmax, d.mv_pgmean)} mmHg` : "", d.mv_mva ? `MVA ${d.mv_mva} cm²` : ""]) || "Normal leaflets & excursion; no significant regurgitation or stenosis.";
+        const avSummary = joinNonEmpty([mo.av_2d, d.av_ar && !/^no$/i.test(d.av_ar.trim()) ? `AR: ${d.av_ar_deg || d.av_ar}` : (d.av_ar ? "No AR" : ""), d.av_pvs ? `Vmax ${d.av_pvs} m/s` : "", (d.av_pgmax || d.av_pgmean) ? `PG ${fmtPgW(d.av_pgmax, d.av_pgmean)} mmHg` : "", d.av_ava ? `AVA ${d.av_ava} cm²` : ""]) || "Trileaflet, thin mobile cusps; no aortic stenosis or regurgitation.";
+        const tvSummary = joinNonEmpty([mo.tv, d.tv_tr && !/^no$/i.test(d.tv_tr.trim()) ? `TR: ${d.tv_tr_deg || d.tv_tr}` : (d.tv_tr ? "No/trivial TR" : ""), d.tv_pvd ? `Vmax ${d.tv_pvd} m/s` : "", (d.tv_pgmax || d.tv_pgmean) ? `PG ${fmtPgW(d.tv_pgmax, d.tv_pgmean)} mmHg` : "", paspVal ? `Est. PASP ${paspVal} mmHg` : ""]) || "Normal leaflets; trivial/no TR; normal estimated pulmonary artery pressure.";
+        const pvSummary = joinNonEmpty([mo.pv, d.pv_pr && !/^no$/i.test(d.pv_pr.trim()) ? `PR: ${d.pv_pr_deg || d.pv_pr}` : (d.pv_pr ? "No/trivial PR" : ""), d.pv_pvs ? `Vmax ${d.pv_pvs} m/s` : "", (d.pv_pgmax || d.pv_pgmean) ? `PG ${fmtPgW(d.pv_pgmax, d.pv_pgmean)} mmHg` : "", d.pv_pva ? `PVA ${d.pv_pva} cm²` : ""]) || "Normal pulmonary valve; no stenosis or significant regurgitation.";
+        const valveDopplerRows = [
+          ["Mitral (MV)", d.mv_pvd ? `${d.mv_pvd} m/s` : "—", d.mv_pgmax ? `${d.mv_pgmax} mmHg` : "—", d.mv_pgmean ? `${d.mv_pgmean} mmHg` : "—", (d.mv_mva || m.mva) ? `${d.mv_mva || m.mva} cm²` : "—"],
+          ["Aortic (AV)", d.av_pvs ? `${d.av_pvs} m/s` : "—", d.av_pgmax ? `${d.av_pgmax} mmHg` : "—", d.av_pgmean ? `${d.av_pgmean} mmHg` : "—", d.av_ava ? `${d.av_ava} cm²` : "—"],
+          ["Tricuspid (TV)", d.tv_pvd ? `${d.tv_pvd} m/s` : "—", d.tv_pgmax ? `${d.tv_pgmax} mmHg` : "—", d.tv_pgmean ? `${d.tv_pgmean} mmHg` : "—", d.tv_tva ? `${d.tv_tva} cm²` : "—"],
+          ["Pulmonary (PV)", d.pv_pvs ? `${d.pv_pvs} m/s` : "—", d.pv_pgmax ? `${d.pv_pgmax} mmHg` : "—", d.pv_pgmean ? `${d.pv_pgmean} mmHg` : "—", d.pv_pva ? `${d.pv_pva} cm²` : "—"]
+        ];
+        const lvSummary = joinNonEmpty([mo.lv_cavity ? `Cavity: ${mo.lv_cavity}` : "", mo.lv_mass ? `Walls: ${mo.lv_mass}` : "", mo.lv_motion ? `Wall Motion: ${mo.lv_motion}` : ""]) || "Normal LV cavity dimensions, wall thickness, and global/regional systolic function.";
+        const chambersSummary = joinNonEmpty([mo.la ? `LA: ${mo.la}` : "", mo.ra ? `RA: ${mo.ra}` : "", mo.rv ? `RV: ${mo.rv}` : ""]) || "Normal LA, RA, and RV dimensions and systolic function.";
+        const diastSummary = joinNonEmpty([d.mv_grade ? `Pattern: ${d.mv_grade}` : "", d.mv_ea ? `E/A ${d.mv_ea}` : "", (e.eOverE || d.mv_eprime) ? `E/e′ ${e.eOverE || d.mv_eprime}` : ""]) || "Normal left ventricular diastolic filling pattern for age.";
+        const otherSummary = joinNonEmpty([mo.ias ? `IAS: ${mo.ias}` : "", mo.ivs ? `IVS: ${mo.ivs}` : "", mo.ivc ? `IVC: ${mo.ivc}` : "", mo.great_arteries ? `Great Vessels: ${mo.great_arteries}` : "", mo.pericardium ? `Pericardium: ${mo.pericardium}` : ""]) || "Intact septa; normal aorta & IVC; no pericardial effusion or intracardiac masses.";
+
+        const findRows = [
+          ["LV & Wall Motion", lvSummary],
+          ["LA, RA & RV", chambersSummary],
+          ["Mitral Valve", mvSummary],
+          ["Aortic Valve", avSummary],
+          ["Tricuspid Valve", tvSummary],
+          ["Pulmonary Valve", pvSummary],
+          ["Diastolic Function", diastSummary],
+          ["Septa, IVC & Pericardium", otherSummary]
+        ];
+
+        bodyHtml = `
+          <div class="WordSection1">
+            <table width="100%" cellspacing="0" cellpadding="2" style="border-bottom:1.5pt solid #0f3557;margin-bottom:5pt;">
+              <tr>
+                <td width="8%" valign="middle"><img src="${logoSrc}" width="32" height="32" /></td>
+                <td width="57%" valign="middle" style="${fn}">
+                  ${p0("Transthoracic Echocardiography (TTE) Report", "font-size:11.5pt;font-weight:bold;color:#0f3557;")}
+                  ${p0(escapeHtml(brandTitle), "font-size:7.6pt;color:#334155;")}
+                </td>
+                <td width="35%" align="right" valign="middle" dir="rtl" style="font-family:Tahoma,Arial,sans-serif;">
+                  ${p0("تقرير موجات صوتية على القلب", "font-size:9.8pt;font-weight:bold;color:#0f3557;text-align:right;")}
+                  ${p0("تقرير إيكو شامل (صفحة واحدة)", "font-size:7.2pt;color:#334155;text-align:right;")}
+                </td>
+              </tr>
+            </table>
+
+            <table width="100%" cellspacing="0" cellpadding="2.5" style="border-collapse:collapse;border:0.75pt solid #334155;margin-bottom:5pt;">
+              <tr style="background:#f1f5f9;">
+                <td width="36%" style="border:0.5pt solid #94a3b8;${fn}font-size:7.8pt;"><b>Patient:</b> ${escapeHtml(p.name || "—")}</td>
+                <td width="19%" style="border:0.5pt solid #94a3b8;${fn}font-size:7.8pt;"><b>Age/Sex:</b> ${escapeHtml(p.age || "—")}y / ${escapeHtml(p.sex || "—")}</td>
+                <td width="23%" style="border:0.5pt solid #94a3b8;${fn}font-size:7.8pt;"><b>Ref. Dr:</b> ${escapeHtml(p.referral || "—")}</td>
+                <td width="22%" style="border:0.5pt solid #94a3b8;${fn}font-size:7.8pt;"><b>Date:</b> ${escapeHtml(dateStr)}</td>
+              </tr>
+              <tr>
+                <td colspan="4" style="border:0.5pt solid #94a3b8;${fn}font-size:7.4pt;color:#1e293b;"><b>Study Context:</b> ${escapeHtml(indLine)}</td>
+              </tr>
+            </table>
+
+            <table width="100%" cellspacing="0" cellpadding="3" style="border-collapse:collapse;margin-bottom:5pt;">
+              <tr>
+                <td width="25%" style="border:0.75pt solid #475569;border-left:2.5pt solid #0f3557;background:#f8fafc;${fn}font-size:7.2pt;">
+                  ${p0("LV EJECTION FRACTION", "font-size:6.5pt;font-weight:bold;color:#475569;")}
+                  ${p0(wFlag(efVal, 55, null, "%"), "font-size:9.5pt;")}
+                </td>
+                <td width="25%" style="border:0.75pt solid #475569;border-left:2.5pt solid #0b6e99;background:#f8fafc;${fn}font-size:7.2pt;">
+                  ${p0("LVEDD (DIASTOLE)", "font-size:6.5pt;font-weight:bold;color:#475569;")}
+                  ${p0(wFlag(m.edd, 3.9, 5.6, "cm"), "font-size:9.5pt;")}
+                </td>
+                <td width="25%" style="border:0.75pt solid #475569;border-left:2.5pt solid #0b6e99;background:#f8fafc;${fn}font-size:7.2pt;">
+                  ${p0("LEFT ATRIUM (AP)", "font-size:6.5pt;font-weight:bold;color:#475569;")}
+                  ${p0(wFlag(m.la, 2.7, 4.0, "cm"), "font-size:9.5pt;")}
+                </td>
+                <td width="25%" style="border:0.75pt solid #475569;border-left:2.5pt solid #0f3557;background:#f8fafc;${fn}font-size:7.2pt;">
+                  ${p0("EST. PASP / RVSP", "font-size:6.5pt;font-weight:bold;color:#475569;")}
+                  ${p0(wFlag(paspVal, null, 35, "mmHg"), "font-size:9.5pt;")}
+                </td>
+              </tr>
+            </table>
+
+            <table width="100%" cellspacing="0" cellpadding="2" style="border-collapse:collapse;border:0.75pt solid #334155;margin-bottom:5pt;">
+              <tr style="background:#0f3557;"><td colspan="6" style="${fn}font-size:7.4pt;font-weight:bold;color:#ffffff;">1. QUANTITATIVE MEASUREMENTS (M-MODE &amp; DOPPLER)</td></tr>
+              <tr style="background:#e2e8f0;">
+                <td width="16%" style="border:0.5pt solid #94a3b8;${fn}font-size:7pt;font-weight:bold;">Parameter</td>
+                <td width="17%" align="center" style="border:0.5pt solid #94a3b8;${fn}font-size:7pt;font-weight:bold;">Result (Ref.)</td>
+                <td width="16%" style="border:0.5pt solid #94a3b8;${fn}font-size:7pt;font-weight:bold;">Parameter</td>
+                <td width="17%" align="center" style="border:0.5pt solid #94a3b8;${fn}font-size:7pt;font-weight:bold;">Result (Ref.)</td>
+                <td width="17%" style="border:0.5pt solid #94a3b8;${fn}font-size:7pt;font-weight:bold;">Parameter</td>
+                <td width="17%" align="center" style="border:0.5pt solid #94a3b8;${fn}font-size:7pt;font-weight:bold;">Result (Ref.)</td>
+              </tr>
+              ${[0, 3, 6, 9, 12].map((idx, rowI) => {
+                const a = measRows[idx], b = measRows[idx + 1], c = measRows[idx + 2];
+                return `<tr style="background:${rowI % 2 === 1 ? "#f8fafc" : "#ffffff"};">
+                  <td style="border:0.5pt solid #cbd5e1;${fn}font-size:7.2pt;font-weight:bold;color:#1e293b;">${a[0]}</td>
+                  <td align="center" style="border:0.5pt solid #cbd5e1;${fn}font-size:7.2pt;">${a[1]} <span style="color:#64748b;font-size:6.4pt;">(${a[2]})</span></td>
+                  <td style="border:0.5pt solid #cbd5e1;${fn}font-size:7.2pt;font-weight:bold;color:#1e293b;">${b[0]}</td>
+                  <td align="center" style="border:0.5pt solid #cbd5e1;${fn}font-size:7.2pt;">${b[1]} <span style="color:#64748b;font-size:6.4pt;">(${b[2]})</span></td>
+                  <td style="border:0.5pt solid #cbd5e1;${fn}font-size:7.2pt;font-weight:bold;color:#1e293b;">${c[0]}</td>
+                  <td align="center" style="border:0.5pt solid #cbd5e1;${fn}font-size:7.2pt;">${c[1]} <span style="color:#64748b;font-size:6.4pt;">(${c[2]})</span></td>
+                </tr>`;
+              }).join("")}
+            </table>
+
+            <table width="100%" cellspacing="0" cellpadding="2.6" style="border-collapse:collapse;border:0.75pt solid #334155;margin-bottom:5pt;">
+              <tr style="background:#0b6e99;"><td colspan="2" style="${fn}font-size:7.4pt;font-weight:bold;color:#ffffff;">2. 2D MORPHOLOGY &amp; DOPPLER ASSESSMENT</td></tr>
+              ${findRows.map((r, i) => `
+                <tr style="background:${i % 2 === 1 ? "#f8fafc" : "#ffffff"};">
+                  <td width="22%" valign="top" style="border:0.5pt solid #cbd5e1;${fn}font-size:7.1pt;font-weight:bold;color:#0f3557;">${r[0]}</td>
+                  <td width="78%" valign="top" style="border:0.5pt solid #cbd5e1;${fn}font-size:7.1pt;color:#0f172a;line-height:114%;">${escapeHtml(r[1])}</td>
+                </tr>`).join("")}
+            </table>
+
+            <table width="100%" cellspacing="0" cellpadding="2" style="border-collapse:collapse;border:0.75pt solid #334155;margin-bottom:5pt;">
+              <tr style="background:#0f3557;"><td colspan="5" style="${fn}font-size:7.2pt;font-weight:bold;color:#ffffff;">VALVE DOPPLER VELOCITIES &amp; GRADIENTS</td></tr>
+              <tr style="background:#e2e8f0;">
+                <td width="24%" style="border:0.5pt solid #94a3b8;${fn}font-size:7pt;font-weight:bold;">Valve</td>
+                <td width="19%" align="center" style="border:0.5pt solid #94a3b8;${fn}font-size:7pt;font-weight:bold;">Vmax</td>
+                <td width="19%" align="center" style="border:0.5pt solid #94a3b8;${fn}font-size:7pt;font-weight:bold;">Peak PG</td>
+                <td width="19%" align="center" style="border:0.5pt solid #94a3b8;${fn}font-size:7pt;font-weight:bold;">Mean PG</td>
+                <td width="19%" align="center" style="border:0.5pt solid #94a3b8;${fn}font-size:7pt;font-weight:bold;">Valve Area</td>
+              </tr>
+              ${valveDopplerRows.map((r, i) => `
+                <tr style="background:${i % 2 === 1 ? "#f8fafc" : "#ffffff"};">
+                  <td style="border:0.5pt solid #cbd5e1;${fn}font-size:7.1pt;font-weight:bold;color:#0f3557;">${r[0]}</td>
+                  <td align="center" style="border:0.5pt solid #cbd5e1;${fn}font-size:7.1pt;font-weight:bold;">${escapeHtml(r[1])}</td>
+                  <td align="center" style="border:0.5pt solid #cbd5e1;${fn}font-size:7.1pt;font-weight:bold;">${escapeHtml(r[2])}</td>
+                  <td align="center" style="border:0.5pt solid #cbd5e1;${fn}font-size:7.1pt;font-weight:bold;">${escapeHtml(r[3])}</td>
+                  <td align="center" style="border:0.5pt solid #cbd5e1;${fn}font-size:7.1pt;font-weight:bold;">${escapeHtml(r[4])}</td>
+                </tr>`).join("")}
+            </table>
+
+            <table width="100%" cellspacing="0" cellpadding="4" style="border-collapse:collapse;border:0.75pt solid #334155;margin-bottom:5pt;">
+              <tr style="background:#0f3557;"><td style="${fn}font-size:7.6pt;font-weight:bold;color:#ffffff;">3. INTERPRETIVE SUMMARY &amp; CONCLUSION</td></tr>
+              <tr style="background:#f8fafc;">
+                <td style="border-left:2.5pt solid #0f3557;${fn}font-size:7.8pt;line-height:125%;color:#0f172a;">
+                  ${state.current.conclusionTitle ? p0(escapeHtml(state.current.conclusionTitle), "font-size:8.2pt;font-weight:bold;color:#0f3557;text-decoration:underline;margin-bottom:2pt;") : ""}
+                  ${(conc.length ? conc : ["Normal transthoracic echocardiographic study."]).map(c => p0("• " + escapeHtml(c), "font-size:7.8pt;margin-left:6pt;margin-bottom:1.5pt;")).join("")}
+                  ${state.current.summaryNote ? p0("<b>Recommendation / Clinical Note:</b> <i>" + escapeHtml(state.current.summaryNote) + "</i>", "font-size:7.5pt;margin-top:3pt;padding-top:2pt;border-top:0.5pt dashed #64748b;") : ""}
+                </td>
+              </tr>
+            </table>
+
+            <table width="100%" cellspacing="0" cellpadding="2" style="border-top:1pt solid #334155;">
+              <tr>
+                <td width="58%" valign="bottom" style="${fn}font-size:7.2pt;color:#334155;">
+                  ${p0(escapeHtml(brandFooter), "font-size:7.4pt;font-weight:bold;color:#0f172a;")}
+                  ${p0("Single-Page Adult TTE Report | Color & B/W Print Optimized | Page 1 of 1", "font-size:6.6pt;color:#475569;")}
+                </td>
+                <td width="42%" align="right" valign="bottom" style="${fn}font-size:8pt;color:#0f3557;">
+                  ${p0(`<b>Cardiologist Signature:</b> <span style="color:#0f172a;">${escapeHtml(p.physician || "Reporting Cardiologist")}</span><br/>Date: ${escapeHtml(dateStr)}`, "font-size:7.8pt;text-align:right;line-height:125%;")}
+                </td>
+              </tr>
+            </table>
+          </div>`;
       }
       const fullWordHtml = `
         <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
@@ -3856,8 +5837,9 @@
       renderReportPreview();
       // Render off-screen full-size A4 sheets cleanly
       const stage = document.createElement("div");
-      stage.className = "pdf-capture"; stage.dir = "ltr";
-      stage.style.cssText = "position:fixed;left:-9999px;top:0;width:794px;background:#ffffff;z-index:-1;";
+      stage.className = "pdf-capture";
+      stage.dir = "ltr";
+      stage.style.cssText = "position:fixed;left:-9999px;top:0;width:794px;direction:ltr;background:#ffffff;z-index:-1;";
       stage.innerHTML = generateActiveReportHTML();
       document.body.appendChild(stage);
       try {
@@ -4030,7 +6012,7 @@
     }
 
     function init() {
-      loadStorage(); buildMeasurementsUI(); buildMorphologyUI(); buildDopplerUI(); bindFormListeners();
+      loadStorage(); buildMeasurementsUI(); buildMorphologyUI(); buildDopplerUI(); buildPediatricMeasurementsUI(); bindFormListeners();
       applyTemplateById("tpl-normal-adult");
       const now = new Date();
       state.current.patient.day = String(now.getDate()).padStart(2, "0");
@@ -4051,6 +6033,33 @@
         state.current.patient.month = String(d.getMonth() + 1).padStart(2, "0");
         state.current.patient.year = String(d.getFullYear());
         syncFormFromState(); showToast("Date set to today.");
+      });
+      document.getElementById("btn-tee-fill-normal").addEventListener("click", () => {
+        state.current.tee = createBlankData().tee;
+        syncFormFromState();
+        syncMetricsToConclusion(true);
+        showToast("Filled normal TEE study template.");
+      });
+      document.getElementById("btn-ped-fill-normal").addEventListener("click", () => {
+        const blankPed = createBlankData().pediatric;
+        const ped = ensurePediatric();
+        ["situs","avConn","vaConn","venousSys","venousPulm","arch","coronaries","iasStatus","iasShunt","ivsStatus","ivsShunt","pdaStatus","pdaShunt","mvSummary","tvSummary","avSummary","pvSummary","ventFunc","ivcPeric"].forEach(k => ped[k] = blankPed[k]);
+        syncFormFromState();
+        showToast("Filled normal pediatric segmental anatomy & valves.");
+      });
+      document.getElementById("btn-ped-teichholz").addEventListener("click", () => {
+        const ped = ensurePediatric();
+        const edd = parseFloat(ped.lvidd), esd = parseFloat(ped.lvids);
+        if (isNaN(edd) || isNaN(esd) || edd <= 0 || esd <= 0 || esd >= edd) { showToast("Enter valid LVIDd & LVIDs (mm) first.", "error"); return; }
+        const fs = ((edd - esd) / edd) * 100;
+        const eddCm = edd / 10, esdCm = esd / 10;
+        const edv = (7 / (2.4 + eddCm)) * Math.pow(eddCm, 3);
+        const esv = (7 / (2.4 + esdCm)) * Math.pow(esdCm, 3);
+        const ef = ((edv - esv) / edv) * 100;
+        ped.fs = String(Math.round(fs));
+        ped.ef = String(Math.round(ef));
+        syncFormFromState();
+        showToast(`Pediatric FS ${ped.fs}%, EF ${ped.ef}% calculated.`);
       });
       document.getElementById("btn-calc-teichholz").addEventListener("click", calcTeichholz);
       document.getElementById("btn-calc-chemla").addEventListener("click", calcChemlaMpap);
