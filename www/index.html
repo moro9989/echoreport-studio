@@ -118,7 +118,7 @@
     /* Print Media Styles */
     @media print {
       @page { size: A4 portrait; margin: 8mm; }
-      body { background: #ffffff !important; margin: 0 !important; padding: 0 !important; }
+      html, body { direction: ltr !important; background: #ffffff !important; margin: 0 !important; padding: 0 !important; }
       .no-print { display: none !important; }
       #print-only-container { display: block !important; }
       .report-sheet {
@@ -554,7 +554,7 @@
           <span class="text-xs font-bold text-slate-700 uppercase tracking-wider" data-i18n="livePreview">Live Official Template Preview</span>
           <span id="preview-style-label" class="text-[11px] font-semibold text-teal-700">Hospital Style</span>
         </div>
-        <div class="overflow-hidden"><div id="split-preview-mount" class="origin-top-left scale-[0.62] w-[161.2%] -mb-[38%]"></div></div>
+        <div class="overflow-hidden" dir="ltr"><div id="split-preview-mount" dir="ltr" class="origin-top-left scale-[0.62] w-[161.2%] -mb-[38%]"></div></div>
       </div>
     </section>
 
@@ -573,7 +573,7 @@
           </button>
         </div>
       </div>
-      <div id="full-preview-mount"></div>
+      <div id="full-preview-mount" dir="ltr"></div>
     </section>
 
     <!-- VIEW 3: TEMPLATE LIBRARY -->
@@ -672,7 +672,7 @@
 
   </main>
 
-  <div id="print-only-container" class="hidden"></div>
+  <div id="print-only-container" dir="ltr" class="hidden"></div>
 
   <!-- MODAL: SAVE TEMPLATE -->
   <div id="modal-save-template" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
@@ -3856,7 +3856,7 @@
       renderReportPreview();
       // Render off-screen full-size A4 sheets cleanly
       const stage = document.createElement("div");
-      stage.className = "pdf-capture";
+      stage.className = "pdf-capture"; stage.dir = "ltr";
       stage.style.cssText = "position:fixed;left:-9999px;top:0;width:794px;background:#ffffff;z-index:-1;";
       stage.innerHTML = generateActiveReportHTML();
       document.body.appendChild(stage);
