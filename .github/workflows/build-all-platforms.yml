@@ -55,13 +55,13 @@ jobs:
           java-version: '17'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
 
       - name: Install Capacitor & Generate Android Project
         working-directory: android-modern
         run: |
           npm install
-          npx cap add android
+          rm -rf android && npx cap add android
           npx cap sync android
 
       - name: Apply EchoReport Studio Launcher Icons
@@ -124,14 +124,14 @@ jobs:
           java-version: '17'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
 
       - name: Install Capacitor & Generate Legacy Android Project
         working-directory: android-legacy
         run: |
           npm install
-          npx cap add android
-          sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 21/g' android/variables.gradle || true
+          rm -rf android && npx cap add android
+          sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 22/g' android/variables.gradle || true
           npx cap sync android
 
       - name: Apply EchoReport Studio Launcher Icons
