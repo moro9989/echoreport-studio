@@ -1,0 +1,98 @@
+name: Build Android APKs Only
+
+on:
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: 'Which Android APK variant to build'
+        type: choice
+        default: 'both'
+        options:
+          - both
+          - modern
+          - legacy
+
+jobs:
+  build-android:
+    name: Build Android (${{ matrix.variant }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: modern
+            dir: android-modern
+            apk_name: EchoReport-Studio-Android-Modern.apk
+            min_sdk: ''
+          - variant: legacy
+            dir: android-legacy
+            apk_name: EchoReport-Studio-Android-Legacy.apk
+            min_sdk: '21'
+    steps:
+      - name: Check variant filter
+        id: filter
+        run: |
+          if [ "${{ inputs.variant }}" = "both" ] || [ "${{ inputs.variant }}" = "${{ matrix.variant }}" ]; then
+            echo "run=true" >> $GITHUB_OUTPUT
+          else
+            echo "run=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Checkout repository
+        if: steps.filter.outputs.run == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        if: steps.filter.outputs.run == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17 (Temurin)
+        if: steps.filter.outputs.run == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        if: steps.filter.outputs.run == 'true'
+        uses: android-actions/setup-android@v3
+
+      - name: Build APK
+        if: steps.filter.outputs.run == 'true'
+        working-directory: ${{ matrix.dir }}
+        run: |
+          npm install
+          npx cap add android
+          if [ -n "${{ matrix.min_sdk }}" ]; then
+            sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = ${{ matrix.min_sdk }}/g' android/variables.gradle || true
+          fi
+          npx cap sync android
+          python3 -m pip install --quiet Pillow
+          python3 - << 'PYEOF'
+          import os
+          from PIL import Image
+
+          src = Image.open("icon-512.png").convert("RGBA")
+          res_dir = "android/app/src/main/res"
+          for folder, sz in [("mipmap-mdpi",48),("mipmap-hdpi",72),("mipmap-xhdpi",96),("mipmap-xxhdpi",144),("mipmap-xxxhdpi",192)]:
+              out_dir = os.path.join(res_dir, folder)
+              os.makedirs(out_dir, exist_ok=True)
+              resized = src.resize((sz, sz), Image.LANCZOS)
+              for name in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
+                  resized.save(os.path.join(out_dir, name))
+          PYEOF
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          mkdir -p ../dist-apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../dist-apk/${{ matrix.apk_name }}
+
+      - name: Upload APK
+        if: steps.filter.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.apk_name }}
+          path: ${{ matrix.dir }}/dist-apk/${{ matrix.apk_name }}
+          if-no-files-found: error

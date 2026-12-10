@@ -1,0 +1,309 @@
+name: Build All Platforms (APK, Windows, macOS, Linux)
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_android:
+        description: 'Build Android APKs (Modern + Legacy)'
+        type: boolean
+        default: true
+      build_windows:
+        description: 'Build Windows Installers & Portable (Modern + Legacy)'
+        type: boolean
+        default: true
+      build_macos:
+        description: 'Build macOS DMG & ZIP (Apple Silicon + Intel)'
+        type: boolean
+        default: true
+      build_linux:
+        description: 'Build Linux AppImage & DEB'
+        type: boolean
+        default: true
+      create_release:
+        description: 'Publish artifacts to a GitHub Release'
+        type: boolean
+        default: false
+      release_tag:
+        description: 'Release tag name (used only if Publish Release is checked, e.g. v1.0.0)'
+        type: string
+        default: 'v1.0.0'
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  android-modern:
+    name: Android APK (Modern)
+    if: github.event_name == 'push' || inputs.build_android
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Capacitor & Generate Android Project
+        working-directory: android-modern
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+
+      - name: Apply EchoReport Studio Launcher Icons
+        working-directory: android-modern
+        run: |
+          python3 -m pip install --quiet Pillow
+          python3 - << 'PYEOF'
+          import os
+          from PIL import Image
+
+          src = Image.open("icon-512.png").convert("RGBA")
+          res_dir = "android/app/src/main/res"
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          for folder, sz in sizes.items():
+              out_dir = os.path.join(res_dir, folder)
+              os.makedirs(out_dir, exist_ok=True)
+              resized = src.resize((sz, sz), Image.LANCZOS)
+              for name in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
+                  resized.save(os.path.join(out_dir, name))
+          PYEOF
+
+      - name: Build Installable APK (Gradle)
+        working-directory: android-modern/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          mkdir -p ../dist-apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../dist-apk/EchoReport-Studio-Android-Modern.apk
+
+      - name: Upload Android Modern APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: EchoReport-Studio-Android-Modern-APK
+          path: android-modern/dist-apk/EchoReport-Studio-Android-Modern.apk
+          if-no-files-found: error
+
+  android-legacy:
+    name: Android APK (Legacy Android 5.0+)
+    if: github.event_name == 'push' || inputs.build_android
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Capacitor & Generate Legacy Android Project
+        working-directory: android-legacy
+        run: |
+          npm install
+          npx cap add android
+          sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 21/g' android/variables.gradle || true
+          npx cap sync android
+
+      - name: Apply EchoReport Studio Launcher Icons
+        working-directory: android-legacy
+        run: |
+          python3 -m pip install --quiet Pillow
+          python3 - << 'PYEOF'
+          import os
+          from PIL import Image
+
+          src = Image.open("icon-512.png").convert("RGBA")
+          res_dir = "android/app/src/main/res"
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          for folder, sz in sizes.items():
+              out_dir = os.path.join(res_dir, folder)
+              os.makedirs(out_dir, exist_ok=True)
+              resized = src.resize((sz, sz), Image.LANCZOS)
+              for name in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
+                  resized.save(os.path.join(out_dir, name))
+          PYEOF
+
+      - name: Build Legacy APK (Gradle)
+        working-directory: android-legacy/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          mkdir -p ../dist-apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../dist-apk/EchoReport-Studio-Android-Legacy.apk
+
+      - name: Upload Android Legacy APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: EchoReport-Studio-Android-Legacy-APK
+          path: android-legacy/dist-apk/EchoReport-Studio-Android-Legacy.apk
+          if-no-files-found: error
+
+  windows-modern:
+    name: Windows 10/11 (x64 Installer & Portable)
+    if: github.event_name == 'push' || inputs.build_windows
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build Windows Modern App
+        working-directory: windows-modern
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+        run: |
+          npm install
+          npm run build:win
+
+      - name: Upload Windows Modern Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: EchoReport-Studio-Windows-Modern
+          path: windows-modern/dist/*.exe
+          if-no-files-found: error
+
+  windows-legacy:
+    name: Windows 7/8/8.1 Legacy (x64 & 32-bit)
+    if: github.event_name == 'push' || inputs.build_windows
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 18
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Build Windows Legacy App
+        working-directory: windows-legacy
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+        run: |
+          npm install
+          npm run build:win:legacy
+
+      - name: Upload Windows Legacy Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: EchoReport-Studio-Windows-Legacy
+          path: windows-legacy/dist/*.exe
+          if-no-files-found: error
+
+  macos:
+    name: macOS (Apple Silicon & Intel DMG/ZIP)
+    if: github.event_name == 'push' || inputs.build_macos
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build macOS App
+        working-directory: macos
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+        run: |
+          npm install
+          npm run build:mac
+
+      - name: Upload macOS Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: EchoReport-Studio-macOS
+          path: |
+            macos/dist/*.dmg
+            macos/dist/*.zip
+          if-no-files-found: error
+
+  linux:
+    name: Linux (AppImage & DEB)
+    if: github.event_name == 'push' || inputs.build_linux
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build Linux App
+        working-directory: linux
+        run: |
+          npm install
+          npm run build:linux
+
+      - name: Upload Linux Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: EchoReport-Studio-Linux
+          path: |
+            linux/dist/*.AppImage
+            linux/dist/*.deb
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: [android-modern, android-legacy, windows-modern, windows-legacy, macos, linux]
+    if: always() && (github.event_name == 'push' || inputs.create_release)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event_name == 'push' && github.ref_name || inputs.release_tag }}
+          name: EchoReport Studio ${{ github.event_name == 'push' && github.ref_name || inputs.release_tag }}
+          generate_release_notes: true
+          files: release-assets/*
