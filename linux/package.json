@@ -31,6 +31,7 @@
     "linux": {
       "icon": "icon.png",
       "category": "Science;MedicalSoftware;",
+      "maintainer": "EchoReport Studio <maintainer@echoreport.studio>",
       "target": [
         "AppImage",
         "deb"
