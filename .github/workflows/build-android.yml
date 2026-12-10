@@ -1,4 +1,4 @@
-name: Build Android APKs Only
+﻿name: Build Android APKs Only
 
 on:
   workflow_dispatch:
@@ -57,14 +57,14 @@ jobs:
 
       - name: Setup Android SDK
         if: steps.filter.outputs.run == 'true'
-        uses: android-actions/setup-android@v3
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
 
       - name: Build APK
         if: steps.filter.outputs.run == 'true'
         working-directory: ${{ matrix.dir }}
         run: |
           npm install
-          npx cap add android
+          rm -rf android && npx cap add android
           if [ -n "${{ matrix.min_sdk }}" ]; then
             sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = ${{ matrix.min_sdk }}/g' android/variables.gradle || true
           fi
