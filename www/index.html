@@ -6,8 +6,8 @@
   <title>EchoReport Studio — White-Label Public Edition — Hospital, Private Clinic & Unified EgSC</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="lib/html2canvas.min.js"></script>
-  <script src="lib/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cairo:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -3268,10 +3268,13 @@
       const a = document.createElement("a");
       a.href = url;
       a.download = `Echo_Reports__${parts.monthFolder.replace(/\s+/g,"_")}__${parts.dateFolder}__${filename}`;
+      a.style.display = "none";
       document.body.appendChild(a);
       a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      setTimeout(() => {
+        try { document.body.removeChild(a); } catch (e) {}
+        try { URL.revokeObjectURL(url); } catch (e) {}
+      }, 15000);
       showToast(`Downloaded ${filename} (${parts.rootFolder}/${parts.monthFolder}/${parts.dateFolder})`);
       return true;
     }
@@ -3279,24 +3282,35 @@
     // Rasterize SVG Bull's-Eye to high-DPI PNG data URI so MS Word displays it identically to Print/PDF
     function svgToPngDataUri(svgMarkup, widthPx, heightPx) {
       return new Promise((resolve) => {
+        let done = false;
+        const finish = (val) => { if (!done) { done = true; resolve(val); } };
+        const timer = setTimeout(() => finish(""), 1500);
         try {
+          let markup = String(svgMarkup || "");
+          if (markup && markup.indexOf("xmlns=") === -1) {
+            markup = markup.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
+          }
           const img = new Image();
-          const svgBlob = new Blob([svgMarkup], { type: "image/svg+xml;charset=utf-8" });
+          img.crossOrigin = "anonymous";
+          const svgBlob = new Blob([markup], { type: "image/svg+xml;charset=utf-8" });
           const url = URL.createObjectURL(svgBlob);
           img.onload = () => {
-            const canvas = document.createElement("canvas");
-            canvas.width = widthPx * 2;
-            canvas.height = heightPx * 2;
-            const ctx = canvas.getContext("2d");
-            ctx.fillStyle = "#f8fafc";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            URL.revokeObjectURL(url);
-            resolve(canvas.toDataURL("image/png"));
+            clearTimeout(timer);
+            try {
+              const canvas = document.createElement("canvas");
+              canvas.width = widthPx * 2;
+              canvas.height = heightPx * 2;
+              const ctx = canvas.getContext("2d");
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              URL.revokeObjectURL(url);
+              finish(canvas.toDataURL("image/png"));
+            } catch (e2) { URL.revokeObjectURL(url); finish(""); }
           };
-          img.onerror = () => { URL.revokeObjectURL(url); resolve(""); };
+          img.onerror = () => { clearTimeout(timer); URL.revokeObjectURL(url); finish(""); };
           img.src = url;
-        } catch (e) { resolve(""); }
+        } catch (e) { clearTimeout(timer); finish(""); }
       });
     }
 
@@ -3306,206 +3320,208 @@
       const conc = state.current.conclusions.filter(c => c.trim().length > 0);
       const titleLine = state.current.conclusionTitle || "";
       const summaryLine = state.current.summaryNote || "";
+      const pageBreak = `<p style="page-break-before:always;margin-top:0pt;margin-bottom:0pt;padding:0;font-size:1pt;line-height:1pt;mso-margin-top-alt:0pt;mso-margin-bottom-alt:0pt;">&nbsp;</p>`;
       let bodyHtml = "";
 
       if (state.reportStyle === "hospital") {
         const hdr1 = `
-          <table width="100%" cellspacing="0" cellpadding="2" style="border:none;margin-bottom:8pt;">
+          <table width="100%" cellspacing="0" cellpadding="1" style="border:none;margin-bottom:4pt;">
             <tr>
-              <td width="16%" align="center" valign="middle"><img src="${HOSPITAL_LOGO_SRC}" width="68" height="68" /></td>
+              <td width="16%" align="center" valign="middle"><img src="${HOSPITAL_LOGO_SRC}" width="56" height="56" /></td>
               <td width="52%" align="center" valign="middle">
-                <table width="92%" cellspacing="0" cellpadding="6" style="border:3pt solid #84cc16;background:#ffffff;">
-                  <tr><td align="center" style="font-family:'Times New Roman',serif;font-size:18pt;font-weight:bold;">Echocardiography Report</td></tr>
+                <table width="92%" cellspacing="0" cellpadding="4" style="border:2.5pt solid #84cc16;background:#ffffff;">
+                  <tr><td align="center" style="font-family:'Times New Roman',serif;font-size:16pt;font-weight:bold;">Echocardiography Report</td></tr>
                 </table>
               </td>
-              <td width="32%" align="center" valign="middle" dir="rtl" style="font-family:Tahoma,Arial,sans-serif;font-size:10.5pt;font-weight:bold;line-height:1.4;">
+              <td width="32%" align="center" valign="middle" dir="rtl" style="font-family:Tahoma,Arial,sans-serif;font-size:10pt;font-weight:bold;line-height:1.3;">
                 المستشفى العام / المركز الطبي<br/>عيادة القلب والأوعية الدموية
               </td>
             </tr>
           </table>`;
         const hdr2 = `
-          <table width="100%" cellspacing="0" cellpadding="2" style="border:none;margin-bottom:6pt;">
+          <table width="100%" cellspacing="0" cellpadding="1" style="border:none;margin-bottom:4pt;">
             <tr>
-              <td width="16%" align="center"><img src="${HOSPITAL_LOGO_SRC}" width="60" height="60" /></td>
+              <td width="16%" align="center"><img src="${HOSPITAL_LOGO_SRC}" width="48" height="48" /></td>
               <td width="52%"></td>
-              <td width="32%" align="center" dir="rtl" style="font-family:Tahoma,Arial,sans-serif;font-size:10.5pt;font-weight:bold;line-height:1.4;">
+              <td width="32%" align="center" dir="rtl" style="font-family:Tahoma,Arial,sans-serif;font-size:10pt;font-weight:bold;line-height:1.3;">
                 المستشفى العام / المركز الطبي<br/>عيادة القلب والأوعية الدموية
               </td>
             </tr>
           </table>`;
-        const secBox = (txt) => `<table cellspacing="0" cellpadding="4" style="border:3pt double #000000;margin:8pt 0 8pt 0;"><tr><td style="font-family:'Times New Roman',serif;font-size:12pt;font-weight:bold;padding:3pt 14pt;">${txt}</td></tr></table>`;
+        const secBox = (txt) => `<table cellspacing="0" cellpadding="2" style="border:2.5pt double #000000;margin:5pt 0 5pt 0;"><tr><td style="font-family:'Times New Roman',serif;font-size:11pt;font-weight:bold;padding:2pt 12pt;">${txt}</td></tr></table>`;
 
         bodyHtml = `
-          <div style="font-family:'Times New Roman',serif;font-size:11pt;color:#000000;">
+          <div style="font-family:'Times New Roman',serif;font-size:10.5pt;color:#000000;">
             ${hdr1}
-            <table width="100%" cellspacing="0" cellpadding="3" style="border:none;font-size:11.5pt;margin-bottom:6pt;">
+            <table width="100%" cellspacing="0" cellpadding="2" style="border:none;font-size:10.5pt;margin-bottom:4pt;">
               <tr>
-                <td width="11%"><b>Name:</b></td><td width="38%"><b>${escapeHtml(p.name)}</b></td>
-                <td width="8%"><b>Age:</b></td><td width="8%" align="center">${escapeHtml(p.age)}</td><td width="11%"><b>years</b></td>
-                <td width="8%"><b>Sex:</b></td><td width="16%"><b>${escapeHtml(p.sex)}</b></td>
+                <td width="11%" style="font-family:'Times New Roman',serif;font-size:10.5pt;"><b>Name:</b></td><td width="38%" style="font-family:'Times New Roman',serif;font-size:10.5pt;"><b>${escapeHtml(p.name)}</b></td>
+                <td width="8%" style="font-family:'Times New Roman',serif;font-size:10.5pt;"><b>Age:</b></td><td width="8%" align="center" style="font-family:'Times New Roman',serif;font-size:10.5pt;">${escapeHtml(p.age)}</td><td width="11%" style="font-family:'Times New Roman',serif;font-size:10.5pt;"><b>years</b></td>
+                <td width="8%" style="font-family:'Times New Roman',serif;font-size:10.5pt;"><b>Sex:</b></td><td width="16%" style="font-family:'Times New Roman',serif;font-size:10.5pt;"><b>${escapeHtml(p.sex)}</b></td>
               </tr>
               <tr>
-                <td><b>Referral:</b></td><td><b>${escapeHtml(p.referral)}</b></td>
-                <td><b>Date:</b></td><td colspan="4"><b>${escapeHtml(p.day || "   ")} / ${escapeHtml(p.month || "   ")} / ${escapeHtml(p.year || "     ")}</b></td>
+                <td style="font-family:'Times New Roman',serif;font-size:10.5pt;"><b>Referral:</b></td><td style="font-family:'Times New Roman',serif;font-size:10.5pt;"><b>${escapeHtml(p.referral)}</b></td>
+                <td style="font-family:'Times New Roman',serif;font-size:10.5pt;"><b>Date:</b></td><td colspan="4" style="font-family:'Times New Roman',serif;font-size:10.5pt;"><b>${escapeHtml(p.day || "   ")} / ${escapeHtml(p.month || "   ")} / ${escapeHtml(p.year || "     ")}</b></td>
               </tr>
             </table>
             ${secBox("M-Mode and 2D Echocardiography")}
-            <p style="font-weight:bold;font-style:italic;text-decoration:underline;font-size:12pt;margin:4pt 0;">Measurements:</p>
-            <table width="100%" cellspacing="0" cellpadding="4" style="border-collapse:collapse;border:1.5pt solid #000;font-size:10.5pt;">
+            <p style="font-weight:bold;font-style:italic;text-decoration:underline;font-size:11pt;margin:2pt 0 3pt 0;">Measurements:</p>
+            <table width="100%" cellspacing="0" cellpadding="2" style="border-collapse:collapse;border:1.5pt solid #000;">
               <tr>
-                <th colspan="3" style="border:1pt solid #000;text-align:center;">Patient</th><th style="border:1pt solid #000;text-align:center;">Normal</th>
-                <th colspan="3" style="border:1pt solid #000;text-align:center;">Patient</th><th style="border:1pt solid #000;text-align:center;">Normal</th>
+                <th colspan="3" style="border:1pt solid #000;text-align:center;font-family:'Times New Roman',serif;font-size:10pt;padding:2pt;">Patient</th><th style="border:1pt solid #000;text-align:center;font-family:'Times New Roman',serif;font-size:10pt;padding:2pt;">Normal</th>
+                <th colspan="3" style="border:1pt solid #000;text-align:center;font-family:'Times New Roman',serif;font-size:10pt;padding:2pt;">Patient</th><th style="border:1pt solid #000;text-align:center;font-family:'Times New Roman',serif;font-size:10pt;padding:2pt;">Normal</th>
               </tr>
               ${MEASUREMENTS_LEFT.map((ml, idx) => { const mr = MEASUREMENTS_RIGHT[idx]; return `
                 <tr>
-                  <td style="border:1pt solid #000;text-align:center;font-weight:bold;">${ml.label}:</td>
-                  <td style="border:1pt solid #000;text-align:center;font-weight:bold;">${escapeHtml(m[ml.key])}</td>
-                  <td style="border:1pt solid #000;text-align:center;font-weight:bold;">${ml.unit}</td>
-                  <td style="border:1pt solid #000;text-align:center;font-weight:bold;">${ml.normal}</td>
-                  <td style="border:1pt solid #000;text-align:center;font-weight:bold;">${mr.label}:</td>
-                  <td style="border:1pt solid #000;text-align:center;font-weight:bold;">${escapeHtml(m[mr.key])}</td>
-                  <td style="border:1pt solid #000;text-align:center;font-weight:bold;">${mr.unit}</td>
-                  <td style="border:1pt solid #000;text-align:center;font-weight:bold;">${mr.normal}</td>
+                  <td style="border:1pt solid #000;text-align:center;font-weight:bold;font-family:'Times New Roman',serif;font-size:9.5pt;padding:1.5pt;">${ml.label}:</td>
+                  <td style="border:1pt solid #000;text-align:center;font-weight:bold;font-family:'Times New Roman',serif;font-size:9.5pt;padding:1.5pt;">${escapeHtml(m[ml.key])}</td>
+                  <td style="border:1pt solid #000;text-align:center;font-weight:bold;font-family:'Times New Roman',serif;font-size:9.5pt;padding:1.5pt;">${ml.unit}</td>
+                  <td style="border:1pt solid #000;text-align:center;font-weight:bold;font-family:'Times New Roman',serif;font-size:9.5pt;padding:1.5pt;">${ml.normal}</td>
+                  <td style="border:1pt solid #000;text-align:center;font-weight:bold;font-family:'Times New Roman',serif;font-size:9.5pt;padding:1.5pt;">${mr.label}:</td>
+                  <td style="border:1pt solid #000;text-align:center;font-weight:bold;font-family:'Times New Roman',serif;font-size:9.5pt;padding:1.5pt;">${escapeHtml(m[mr.key])}</td>
+                  <td style="border:1pt solid #000;text-align:center;font-weight:bold;font-family:'Times New Roman',serif;font-size:9.5pt;padding:1.5pt;">${mr.unit}</td>
+                  <td style="border:1pt solid #000;text-align:center;font-weight:bold;font-family:'Times New Roman',serif;font-size:9.5pt;padding:1.5pt;">${mr.normal}</td>
                 </tr>`; }).join("")}
             </table>
-            <p style="font-weight:bold;font-style:italic;text-decoration:underline;font-size:12pt;margin:8pt 0 4pt 0;">Morphology:</p>
-            <p style="margin:1.5pt 0;"><b>Left atrium:</b> ${escapeHtml(mo.la)}</p>
-            <p style="margin:1.5pt 0;"><b>Left ventricle:</b></p>
-            <p style="margin:1pt 0 1pt 24pt;"><b>Cavity:</b> ${escapeHtml(mo.lv_cavity)}</p>
-            <p style="margin:1pt 0 1pt 24pt;"><b>Mass:</b> ${escapeHtml(mo.lv_mass)}</p>
-            <p style="margin:1pt 0 1pt 24pt;"><b>Motion:</b> ${escapeHtml(mo.lv_motion)}</p>
-            <p style="margin:1.5pt 0;"><b>Mitral Valve:</b></p>
-            <p style="margin:1pt 0 1pt 24pt;"><b>2D: &nbsp;&nbsp; Thickness:</b> ${escapeHtml(mo.mv_thickness)}</p>
-            <p style="margin:1pt 0 1pt 48pt;"><b>Calcifications:</b> ${escapeHtml(mo.mv_calc)}</p>
-            <p style="margin:1pt 0 1pt 48pt;"><b>Motion:</b> ${escapeHtml(mo.mv_motion)}</p>
-            <p style="margin:1pt 0 1pt 48pt;"><b>Sub valvular apparatus:</b> ${escapeHtml(mo.mv_subvalv)}</p>
-            <p style="margin:1pt 0 1pt 24pt;"><b>M-Mode:</b> ${escapeHtml(mo.mv_mmode)}</p>
-            <p style="margin:1.5pt 0;"><b>Aortic Valve:</b></p>
-            <p style="margin:1pt 0 1pt 24pt;"><b>2D:</b> ${escapeHtml(mo.av_2d)}</p>
-            <p style="margin:1pt 0 1pt 24pt;"><b>M-Mode:</b> ${escapeHtml(mo.av_mmode)}</p>
-            <p style="margin:1.5pt 0;"><b>Right atrium:</b> ${escapeHtml(mo.ra)}</p>
-            <p style="margin:1.5pt 0;"><b>Right ventricle:</b> ${escapeHtml(mo.rv)}</p>
-            <p style="margin:1.5pt 0;"><b>Tricuspid valve:</b> ${escapeHtml(mo.tv)}</p>
-            <p style="margin:1.5pt 0;"><b>Pulmonary valve:</b> ${escapeHtml(mo.pv)}</p>
-            <p style="margin:1.5pt 0;"><b>IAS:</b> ${escapeHtml(mo.ias)}</p>
+            <p style="font-weight:bold;font-style:italic;text-decoration:underline;font-size:11pt;margin:5pt 0 2pt 0;">Morphology:</p>
+            <p style="margin:1pt 0;"><b>Left atrium:</b> ${escapeHtml(mo.la)}</p>
+            <p style="margin:1pt 0;"><b>Left ventricle:</b></p>
+            <p style="margin:0.5pt 0 0.5pt 22pt;"><b>Cavity:</b> ${escapeHtml(mo.lv_cavity)}</p>
+            <p style="margin:0.5pt 0 0.5pt 22pt;"><b>Mass:</b> ${escapeHtml(mo.lv_mass)}</p>
+            <p style="margin:0.5pt 0 0.5pt 22pt;"><b>Motion:</b> ${escapeHtml(mo.lv_motion)}</p>
+            <p style="margin:1pt 0;"><b>Mitral Valve:</b></p>
+            <p style="margin:0.5pt 0 0.5pt 22pt;"><b>2D: &nbsp;&nbsp; Thickness:</b> ${escapeHtml(mo.mv_thickness)}</p>
+            <p style="margin:0.5pt 0 0.5pt 44pt;"><b>Calcifications:</b> ${escapeHtml(mo.mv_calc)}</p>
+            <p style="margin:0.5pt 0 0.5pt 44pt;"><b>Motion:</b> ${escapeHtml(mo.mv_motion)}</p>
+            <p style="margin:0.5pt 0 0.5pt 44pt;"><b>Sub valvular apparatus:</b> ${escapeHtml(mo.mv_subvalv)}</p>
+            <p style="margin:0.5pt 0 0.5pt 22pt;"><b>M-Mode:</b> ${escapeHtml(mo.mv_mmode)}</p>
+            <p style="margin:1pt 0;"><b>Aortic Valve:</b></p>
+            <p style="margin:0.5pt 0 0.5pt 22pt;"><b>2D:</b> ${escapeHtml(mo.av_2d)}</p>
+            <p style="margin:0.5pt 0 0.5pt 22pt;"><b>M-Mode:</b> ${escapeHtml(mo.av_mmode)}</p>
+            <p style="margin:1pt 0;"><b>Right atrium:</b> ${escapeHtml(mo.ra)}</p>
+            <p style="margin:1pt 0;"><b>Right ventricle:</b> ${escapeHtml(mo.rv)}</p>
+            <p style="margin:1pt 0;"><b>Tricuspid valve:</b> ${escapeHtml(mo.tv)}</p>
+            <p style="margin:1pt 0;"><b>Pulmonary valve:</b> ${escapeHtml(mo.pv)}</p>
+            <p style="margin:1pt 0;"><b>IAS:</b> ${escapeHtml(mo.ias)}</p>
 
-            <br clear="all" style="page-break-before:always;" />
+            ${pageBreak}
             ${hdr2}
-            <p style="margin:1.5pt 0;"><b>IVS:</b> ${escapeHtml(mo.ivs)}</p>
-            <p style="margin:1.5pt 0;"><b>Great arteries:</b> ${escapeHtml(mo.great_arteries)}</p>
-            <p style="margin:1.5pt 0;"><b>IVC diameter and collapsibility:</b> ${escapeHtml(mo.ivc)}</p>
-            <p style="margin:1.5pt 0;"><b>Pericardium:</b> ${escapeHtml(mo.pericardium)}</p>
+            <p style="margin:1pt 0;"><b>IVS:</b> ${escapeHtml(mo.ivs)}</p>
+            <p style="margin:1pt 0;"><b>Great arteries:</b> ${escapeHtml(mo.great_arteries)}</p>
+            <p style="margin:1pt 0;"><b>IVC diameter and collapsibility:</b> ${escapeHtml(mo.ivc)}</p>
+            <p style="margin:1pt 0;"><b>Pericardium:</b> ${escapeHtml(mo.pericardium)}</p>
             ${secBox("Doppler and CFM")}
-            <table width="100%" cellspacing="0" cellpadding="4" style="border-collapse:collapse;border:1.5pt solid #000;font-size:10pt;text-align:center;">
-              <tr><td rowspan="3" style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-weight:bold;">Mitral<br/>Valve:</td><td style="border:1pt solid #000;">PVd:</td><td style="border:1pt solid #000;font-weight:bold;">${escapeHtml(d.mv_pvd)}</td><td style="border:1pt solid #000;">m\s</td><td style="border:1pt solid #000;">PG<sub>max</sub>:</td><td style="border:1pt solid #000;font-weight:bold;">${escapeHtml(d.mv_pgmax)}</td><td style="border:1pt solid #000;">mmHg</td><td style="border:1pt solid #000;">PG<sub>mean</sub>:</td><td style="border:1pt solid #000;font-weight:bold;">${escapeHtml(d.mv_pgmean)}</td><td style="border:1pt solid #000;">mmHg</td></tr>
-              <tr><td style="border:1pt solid #000;">E/A:</td><td colspan="2" style="border:1pt solid #000;font-weight:bold;">${escapeHtml(d.mv_ea)}</td><td style="border:1pt solid #000;font-weight:bold;">e' (sep\lat)</td><td style="border:1pt solid #000;font-weight:bold;">${escapeHtml(d.mv_eprime)}</td><td style="border:1pt solid #000;font-weight:bold;">cm\sec</td><td style="border:1pt solid #000;">Grade</td><td colspan="2" style="border:1pt solid #000;font-weight:bold;">${escapeHtml(d.mv_grade)}</td></tr>
-              <tr><td style="border:1pt solid #000;border-bottom:1.5pt solid #000;">MR:</td><td colspan="2" style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-weight:bold;">${escapeHtml(d.mv_mr)}</td><td style="border:1pt solid #000;border-bottom:1.5pt solid #000;">Degree:</td><td colspan="2" style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-weight:bold;">${escapeHtml(d.mv_mr_deg)}</td><td style="border:1pt solid #000;border-bottom:1.5pt solid #000;">MVA:</td><td style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-weight:bold;">${escapeHtml(d.mv_mva)}</td><td style="border:1pt solid #000;border-bottom:1.5pt solid #000;">cm²</td></tr>
-              <tr><td rowspan="2" style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-weight:bold;">Aortic<br/>Valve:</td><td style="border:1pt solid #000;">PVs:</td><td style="border:1pt solid #000;font-weight:bold;">${escapeHtml(d.av_pvs)}</td><td style="border:1pt solid #000;">m\s</td><td style="border:1pt solid #000;">PG<sub>max</sub>:</td><td style="border:1pt solid #000;font-weight:bold;">${escapeHtml(d.av_pgmax)}</td><td style="border:1pt solid #000;">mmHg</td><td style="border:1pt solid #000;">PG<sub>mean</sub>:</td><td style="border:1pt solid #000;font-weight:bold;">${escapeHtml(d.av_pgmean)}</td><td style="border:1pt solid #000;">mmHg</td></tr>
-              <tr><td style="border:1pt solid #000;border-bottom:1.5pt solid #000;">AR:</td><td colspan="2" style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-weight:bold;">${escapeHtml(d.av_ar)}</td><td style="border:1pt solid #000;border-bottom:1.5pt solid #000;">Degree:</td><td colspan="2" style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-weight:bold;">${escapeHtml(d.av_ar_deg)}</td><td style="border:1pt solid #000;border-bottom:1.5pt solid #000;">AVA:</td><td style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-weight:bold;">${escapeHtml(d.av_ava)}</td><td style="border:1pt solid #000;border-bottom:1.5pt solid #000;">cm²</td></tr>
-              <tr><td rowspan="3" style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-weight:bold;">Pulmonary<br/>Valve:</td><td style="border:1pt solid #000;">PVs:</td><td style="border:1pt solid #000;font-weight:bold;">${escapeHtml(d.pv_pvs)}</td><td style="border:1pt solid #000;">m\s</td><td style="border:1pt solid #000;">PG<sub>max</sub>:</td><td style="border:1pt solid #000;font-weight:bold;">${escapeHtml(d.pv_pgmax)}</td><td style="border:1pt solid #000;">mmHg</td><td style="border:1pt solid #000;">PG<sub>mean</sub>:</td><td style="border:1pt solid #000;font-weight:bold;">${escapeHtml(d.pv_pgmean)}</td><td style="border:1pt solid #000;">mmHg</td></tr>
-              <tr><td style="border:1pt solid #000;">PR:</td><td colspan="2" style="border:1pt solid #000;font-weight:bold;">${escapeHtml(d.pv_pr)}</td><td style="border:1pt solid #000;">TPV:</td><td colspan="2" style="border:1pt solid #000;font-weight:bold;">${escapeHtml(d.pv_tpv)}</td><td colspan="3" style="border:1pt solid #000;"></td></tr>
-              <tr><td style="border:1pt solid #000;border-bottom:1.5pt solid #000;">RVSP:</td><td style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-weight:bold;">${escapeHtml(d.pv_rvsp)}</td><td style="border:1pt solid #000;border-bottom:1.5pt solid #000;">mmHg</td><td style="border:1pt solid #000;border-bottom:1.5pt solid #000;">PH degree</td><td colspan="2" style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-weight:bold;">${escapeHtml(d.pv_ph_deg)}</td><td style="border:1pt solid #000;border-bottom:1.5pt solid #000;">MPAP:</td><td style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-weight:bold;">${escapeHtml(d.pv_mpap)}</td><td style="border:1pt solid #000;border-bottom:1.5pt solid #000;">mmHg</td></tr>
-              <tr><td rowspan="2" style="border:1pt solid #000;font-weight:bold;">Tricuspid<br/>Valve:</td><td style="border:1pt solid #000;">PVd:</td><td style="border:1pt solid #000;font-weight:bold;">${escapeHtml(d.tv_pvd)}</td><td style="border:1pt solid #000;">m\s</td><td style="border:1pt solid #000;">PG<sub>max</sub>:</td><td style="border:1pt solid #000;font-weight:bold;">${escapeHtml(d.tv_pgmax)}</td><td style="border:1pt solid #000;">mmHg</td><td style="border:1pt solid #000;">PG<sub>mean</sub>:</td><td style="border:1pt solid #000;font-weight:bold;">${escapeHtml(d.tv_pgmean)}</td><td style="border:1pt solid #000;">mmHg</td></tr>
-              <tr><td style="border:1pt solid #000;">TR:</td><td colspan="2" style="border:1pt solid #000;font-weight:bold;">${escapeHtml(d.tv_tr)}</td><td style="border:1pt solid #000;">Degree:</td><td colspan="2" style="border:1pt solid #000;font-weight:bold;">${escapeHtml(d.tv_tr_deg)}</td><td style="border:1pt solid #000;">TVA:</td><td style="border:1pt solid #000;font-weight:bold;">${escapeHtml(d.tv_tva)}</td><td style="border:1pt solid #000;">cm²</td></tr>
+            <table width="100%" cellspacing="0" cellpadding="2" style="border-collapse:collapse;border:1.5pt solid #000;font-family:'Times New Roman',serif;font-size:9.5pt;text-align:center;">
+              <tr><td rowspan="3" style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-weight:bold;font-size:9.5pt;padding:2pt;">Mitral<br/>Valve:</td><td style="border:1pt solid #000;font-size:9.5pt;padding:1.5pt;">PVd:</td><td style="border:1pt solid #000;font-weight:bold;font-size:9.5pt;padding:1.5pt;">${escapeHtml(d.mv_pvd)}</td><td style="border:1pt solid #000;font-size:9.5pt;padding:1.5pt;">m\s</td><td style="border:1pt solid #000;font-size:9.5pt;padding:1.5pt;">PG<sub>max</sub>:</td><td style="border:1pt solid #000;font-weight:bold;font-size:9.5pt;padding:1.5pt;">${escapeHtml(d.mv_pgmax)}</td><td style="border:1pt solid #000;font-size:9.5pt;padding:1.5pt;">mmHg</td><td style="border:1pt solid #000;font-size:9.5pt;padding:1.5pt;">PG<sub>mean</sub>:</td><td style="border:1pt solid #000;font-weight:bold;font-size:9.5pt;padding:1.5pt;">${escapeHtml(d.mv_pgmean)}</td><td style="border:1pt solid #000;font-size:9.5pt;padding:1.5pt;">mmHg</td></tr>
+              <tr><td style="border:1pt solid #000;font-size:9.5pt;padding:1.5pt;">E/A:</td><td colspan="2" style="border:1pt solid #000;font-weight:bold;font-size:9.5pt;padding:1.5pt;">${escapeHtml(d.mv_ea)}</td><td style="border:1pt solid #000;font-weight:bold;font-size:9.5pt;padding:1.5pt;">e' (sep\lat)</td><td style="border:1pt solid #000;font-weight:bold;font-size:9.5pt;padding:1.5pt;">${escapeHtml(d.mv_eprime)}</td><td style="border:1pt solid #000;font-weight:bold;font-size:9.5pt;padding:1.5pt;">cm\sec</td><td style="border:1pt solid #000;font-size:9.5pt;padding:1.5pt;">Grade</td><td colspan="2" style="border:1pt solid #000;font-weight:bold;font-size:9.5pt;padding:1.5pt;">${escapeHtml(d.mv_grade)}</td></tr>
+              <tr><td style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-size:9.5pt;padding:1.5pt;">MR:</td><td colspan="2" style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-weight:bold;font-size:9.5pt;padding:1.5pt;">${escapeHtml(d.mv_mr)}</td><td style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-size:9.5pt;padding:1.5pt;">Degree:</td><td colspan="2" style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-weight:bold;font-size:9.5pt;padding:1.5pt;">${escapeHtml(d.mv_mr_deg)}</td><td style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-size:9.5pt;padding:1.5pt;">MVA:</td><td style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-weight:bold;font-size:9.5pt;padding:1.5pt;">${escapeHtml(d.mv_mva)}</td><td style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-size:9.5pt;padding:1.5pt;">cm²</td></tr>
+              <tr><td rowspan="2" style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-weight:bold;font-size:9.5pt;padding:2pt;">Aortic<br/>Valve:</td><td style="border:1pt solid #000;font-size:9.5pt;padding:1.5pt;">PVs:</td><td style="border:1pt solid #000;font-weight:bold;font-size:9.5pt;padding:1.5pt;">${escapeHtml(d.av_pvs)}</td><td style="border:1pt solid #000;font-size:9.5pt;padding:1.5pt;">m\s</td><td style="border:1pt solid #000;font-size:9.5pt;padding:1.5pt;">PG<sub>max</sub>:</td><td style="border:1pt solid #000;font-weight:bold;font-size:9.5pt;padding:1.5pt;">${escapeHtml(d.av_pgmax)}</td><td style="border:1pt solid #000;font-size:9.5pt;padding:1.5pt;">mmHg</td><td style="border:1pt solid #000;font-size:9.5pt;padding:1.5pt;">PG<sub>mean</sub>:</td><td style="border:1pt solid #000;font-weight:bold;font-size:9.5pt;padding:1.5pt;">${escapeHtml(d.av_pgmean)}</td><td style="border:1pt solid #000;font-size:9.5pt;padding:1.5pt;">mmHg</td></tr>
+              <tr><td style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-size:9.5pt;padding:1.5pt;">AR:</td><td colspan="2" style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-weight:bold;font-size:9.5pt;padding:1.5pt;">${escapeHtml(d.av_ar)}</td><td style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-size:9.5pt;padding:1.5pt;">Degree:</td><td colspan="2" style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-weight:bold;font-size:9.5pt;padding:1.5pt;">${escapeHtml(d.av_ar_deg)}</td><td style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-size:9.5pt;padding:1.5pt;">AVA:</td><td style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-weight:bold;font-size:9.5pt;padding:1.5pt;">${escapeHtml(d.av_ava)}</td><td style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-size:9.5pt;padding:1.5pt;">cm²</td></tr>
+              <tr><td rowspan="3" style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-weight:bold;font-size:9.5pt;padding:2pt;">Pulmonary<br/>Valve:</td><td style="border:1pt solid #000;font-size:9.5pt;padding:1.5pt;">PVs:</td><td style="border:1pt solid #000;font-weight:bold;font-size:9.5pt;padding:1.5pt;">${escapeHtml(d.pv_pvs)}</td><td style="border:1pt solid #000;font-size:9.5pt;padding:1.5pt;">m\s</td><td style="border:1pt solid #000;font-size:9.5pt;padding:1.5pt;">PG<sub>max</sub>:</td><td style="border:1pt solid #000;font-weight:bold;font-size:9.5pt;padding:1.5pt;">${escapeHtml(d.pv_pgmax)}</td><td style="border:1pt solid #000;font-size:9.5pt;padding:1.5pt;">mmHg</td><td style="border:1pt solid #000;font-size:9.5pt;padding:1.5pt;">PG<sub>mean</sub>:</td><td style="border:1pt solid #000;font-weight:bold;font-size:9.5pt;padding:1.5pt;">${escapeHtml(d.pv_pgmean)}</td><td style="border:1pt solid #000;font-size:9.5pt;padding:1.5pt;">mmHg</td></tr>
+              <tr><td style="border:1pt solid #000;font-size:9.5pt;padding:1.5pt;">PR:</td><td colspan="2" style="border:1pt solid #000;font-weight:bold;font-size:9.5pt;padding:1.5pt;">${escapeHtml(d.pv_pr)}</td><td style="border:1pt solid #000;font-size:9.5pt;padding:1.5pt;">TPV:</td><td colspan="2" style="border:1pt solid #000;font-weight:bold;font-size:9.5pt;padding:1.5pt;">${escapeHtml(d.pv_tpv)}</td><td colspan="3" style="border:1pt solid #000;font-size:9.5pt;padding:1.5pt;"></td></tr>
+              <tr><td style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-size:9.5pt;padding:1.5pt;">RVSP:</td><td style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-weight:bold;font-size:9.5pt;padding:1.5pt;">${escapeHtml(d.pv_rvsp)}</td><td style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-size:9.5pt;padding:1.5pt;">mmHg</td><td style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-size:9.5pt;padding:1.5pt;">PH degree</td><td colspan="2" style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-weight:bold;font-size:9.5pt;padding:1.5pt;">${escapeHtml(d.pv_ph_deg)}</td><td style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-size:9.5pt;padding:1.5pt;">MPAP:</td><td style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-weight:bold;font-size:9.5pt;padding:1.5pt;">${escapeHtml(d.pv_mpap)}</td><td style="border:1pt solid #000;border-bottom:1.5pt solid #000;font-size:9.5pt;padding:1.5pt;">mmHg</td></tr>
+              <tr><td rowspan="2" style="border:1pt solid #000;font-weight:bold;font-size:9.5pt;padding:2pt;">Tricuspid<br/>Valve:</td><td style="border:1pt solid #000;font-size:9.5pt;padding:1.5pt;">PVd:</td><td style="border:1pt solid #000;font-weight:bold;font-size:9.5pt;padding:1.5pt;">${escapeHtml(d.tv_pvd)}</td><td style="border:1pt solid #000;font-size:9.5pt;padding:1.5pt;">m\s</td><td style="border:1pt solid #000;font-size:9.5pt;padding:1.5pt;">PG<sub>max</sub>:</td><td style="border:1pt solid #000;font-weight:bold;font-size:9.5pt;padding:1.5pt;">${escapeHtml(d.tv_pgmax)}</td><td style="border:1pt solid #000;font-size:9.5pt;padding:1.5pt;">mmHg</td><td style="border:1pt solid #000;font-size:9.5pt;padding:1.5pt;">PG<sub>mean</sub>:</td><td style="border:1pt solid #000;font-weight:bold;font-size:9.5pt;padding:1.5pt;">${escapeHtml(d.tv_pgmean)}</td><td style="border:1pt solid #000;font-size:9.5pt;padding:1.5pt;">mmHg</td></tr>
+              <tr><td style="border:1pt solid #000;font-size:9.5pt;padding:1.5pt;">TR:</td><td colspan="2" style="border:1pt solid #000;font-weight:bold;font-size:9.5pt;padding:1.5pt;">${escapeHtml(d.tv_tr)}</td><td style="border:1pt solid #000;font-size:9.5pt;padding:1.5pt;">Degree:</td><td colspan="2" style="border:1pt solid #000;font-weight:bold;font-size:9.5pt;padding:1.5pt;">${escapeHtml(d.tv_tr_deg)}</td><td style="border:1pt solid #000;font-size:9.5pt;padding:1.5pt;">TVA:</td><td style="border:1pt solid #000;font-weight:bold;font-size:9.5pt;padding:1.5pt;">${escapeHtml(d.tv_tva)}</td><td style="border:1pt solid #000;font-size:9.5pt;padding:1.5pt;">cm²</td></tr>
             </table>
             ${secBox("Conclusion:")}
-            ${titleLine ? `<p style="font-weight:bold;text-decoration:underline;font-size:11.5pt;margin:2pt 0 4pt 8pt;">${escapeHtml(titleLine)}</p>` : ""}
-            <ul style="margin:2pt 0 8pt 24pt;font-size:11pt;line-height:1.45;">
-              ${conc.map(c => `<li style="margin-bottom:2pt;">${escapeHtml(c)}</li>`).join("")}
-            </ul>
-            <p align="right" style="margin-top:26pt;font-family:Arial,sans-serif;font-size:14pt;">${escapeHtml(p.physician || "")}</p>
+            ${titleLine ? `<p style="font-weight:bold;text-decoration:underline;font-size:10.5pt;margin:2pt 0 3pt 6pt;">${escapeHtml(titleLine)}</p>` : ""}
+            ${conc.map(c => `<p style="margin:1.5pt 0 1.5pt 16pt;font-size:10.5pt;line-height:1.25;">&bull; ${escapeHtml(c)}</p>`).join("")}
+            <p align="right" style="margin-top:16pt;font-family:Arial,sans-serif;font-size:12.5pt;">${escapeHtml(p.physician || "")}</p>
           </div>`;
       } else if (state.reportStyle === "clinic") {
         const branch = CLINIC_BRANCHES[p.clinicBranch] || CLINIC_BRANCHES.abnoub_ghazaly;
         const isNeutral = p.clinicBranch === "neutral";
         const cHdr = isNeutral ? "" : `
-          <table width="100%" cellspacing="0" cellpadding="4" style="border-bottom:1.5pt solid #0f172a;margin-bottom:8pt;">
+          <table width="100%" cellspacing="0" cellpadding="2" style="border-bottom:1.5pt solid #0f172a;margin-bottom:4pt;">
             <tr>
-              <td width="52%" align="left" valign="middle"><img src="${CLINIC_LOGO_SRC}" height="50" /></td>
-              <td width="48%" align="right" valign="middle" dir="rtl" style="font-family:Tahoma,Arial,sans-serif;line-height:1.35;">
-                <span style="font-size:10.5pt;font-weight:bold;">دكتـــــــور</span><br/>
-                <span style="font-size:12pt;font-weight:bold;">قسم أمراض القلب والأوعية الدموية</span><br/>
-                <span style="font-size:10.5pt;font-weight:bold;">قسم أمراض القلب والأوعية الدموية</span>
+              <td width="52%" align="left" valign="middle"><img src="${CLINIC_LOGO_SRC}" height="40" /></td>
+              <td width="48%" align="right" valign="middle" dir="rtl" style="font-family:Tahoma,Arial,sans-serif;line-height:1.25;">
+                <span style="font-size:9.5pt;font-weight:bold;">دكتـــــــور</span><br/>
+                <span style="font-size:11pt;font-weight:bold;">قسم أمراض القلب والأوعية الدموية</span><br/>
+                <span style="font-size:9.5pt;font-weight:bold;">قسم أمراض القلب والأوعية الدموية</span>
               </td>
             </tr>
           </table>`;
         const cFtr = isNeutral ? "" : `
-          <table width="100%" cellspacing="0" cellpadding="4" style="border-top:1.5pt solid #0f172a;margin-top:14pt;">
-            <tr><td align="center" dir="rtl" style="font-family:Tahoma,Arial,sans-serif;font-size:10pt;font-weight:bold;line-height:1.4;">${escapeHtml(branch.address)}<br/>${escapeHtml(branch.phone)}</td></tr>
+          <table width="100%" cellspacing="0" cellpadding="2" style="border-top:1pt solid #0f172a;margin-top:6pt;">
+            <tr><td align="center" dir="rtl" style="font-family:Tahoma,Arial,sans-serif;font-size:9pt;font-weight:bold;line-height:1.25;">${escapeHtml(branch.address)}<br/>${escapeHtml(branch.phone)}</td></tr>
           </table>`;
         bodyHtml = `
-          <div style="font-family:Calibri,Arial,sans-serif;font-size:10.5pt;color:#000000;">
+          <div style="font-family:Calibri,Arial,sans-serif;font-size:9.5pt;color:#000000;">
             ${cHdr}
-            <table width="100%" cellspacing="0" cellpadding="2" style="border:none;font-size:11pt;margin-bottom:4pt;">
+            <table width="100%" cellspacing="0" cellpadding="1.5" style="border:none;margin-bottom:2pt;">
               <tr>
-                <td width="55%"><b>Name:</b> &nbsp;<b>${escapeHtml(p.name)}</b></td>
-                <td width="22%"><b>Age:</b> ${escapeHtml(p.age)} y</td>
-                <td width="23%"><b>Sex:</b> ${escapeHtml(p.sex)}</td>
+                <td width="55%" style="font-family:Calibri,Arial,sans-serif;font-size:10pt;"><b>Name:</b> &nbsp;<b>${escapeHtml(p.name)}</b></td>
+                <td width="22%" style="font-family:Calibri,Arial,sans-serif;font-size:10pt;"><b>Age:</b> ${escapeHtml(p.age)} y</td>
+                <td width="23%" style="font-family:Calibri,Arial,sans-serif;font-size:10pt;"><b>Sex:</b> ${escapeHtml(p.sex)}</td>
               </tr>
-              <tr><td colspan="3"><b>Referring Doctor:</b> ${escapeHtml(p.referral)}</td></tr>
-              <tr><td colspan="3"><b>Date of Exam:</b> ${escapeHtml(formatLongDate(p.day, p.month, p.year))}</td></tr>
+              <tr><td colspan="3" style="font-family:Calibri,Arial,sans-serif;font-size:10pt;"><b>Referring Doctor:</b> ${escapeHtml(p.referral)}</td></tr>
+              <tr><td colspan="3" style="font-family:Calibri,Arial,sans-serif;font-size:10pt;"><b>Date of Exam:</b> ${escapeHtml(formatLongDate(p.day, p.month, p.year))}</td></tr>
             </table>
-            <p align="center" style="font-size:16pt;font-weight:bold;margin:4pt 0 6pt 0;">Echocardiography Report</p>
-            <p style="font-size:11.5pt;font-weight:bold;text-decoration:underline;margin:2pt 0 4pt 0;">2-D and M-mode measurements:</p>
-            <table width="100%" cellspacing="0" cellpadding="3" style="border-collapse:collapse;border:1pt solid #334155;font-size:10pt;margin-bottom:8pt;">
+            <p align="center" style="font-size:13.5pt;font-weight:bold;margin:2pt 0 4pt 0;">Echocardiography Report</p>
+            <p style="font-size:10.5pt;font-weight:bold;text-decoration:underline;margin:1pt 0 3pt 0;">2-D and M-mode measurements:</p>
+            <table width="100%" cellspacing="0" cellpadding="2" style="border-collapse:collapse;border:1pt solid #334155;margin-bottom:5pt;">
               ${MEASUREMENTS_LEFT.map((ml, idx) => { const mr = MEASUREMENTS_RIGHT[idx]; return `
                 <tr>
-                  <td width="24%" style="border:1pt solid #334155;font-weight:bold;">${ml.clinicLabel}</td>
-                  <td width="16%" style="border:1pt solid #334155;">${escapeHtml(m[ml.key])}</td>
-                  <td width="10%" style="border:1pt solid #334155;">${ml.unit}</td>
-                  <td width="24%" style="border:1pt solid #334155;font-weight:bold;">${mr.clinicLabel}</td>
-                  <td width="16%" style="border:1pt solid #334155;">${escapeHtml(m[mr.key])}</td>
-                  <td width="10%" style="border:1pt solid #334155;">${mr.unit}</td>
+                  <td width="24%" style="border:1pt solid #334155;font-weight:bold;font-family:Calibri,Arial,sans-serif;font-size:9.2pt;padding:1.5pt 3pt;">${ml.clinicLabel}</td>
+                  <td width="16%" style="border:1pt solid #334155;font-family:Calibri,Arial,sans-serif;font-size:9.2pt;padding:1.5pt 3pt;">${escapeHtml(m[ml.key])}</td>
+                  <td width="10%" style="border:1pt solid #334155;font-family:Calibri,Arial,sans-serif;font-size:9.2pt;padding:1.5pt 3pt;">${ml.unit}</td>
+                  <td width="24%" style="border:1pt solid #334155;font-weight:bold;font-family:Calibri,Arial,sans-serif;font-size:9.2pt;padding:1.5pt 3pt;">${mr.clinicLabel}</td>
+                  <td width="16%" style="border:1pt solid #334155;font-family:Calibri,Arial,sans-serif;font-size:9.2pt;padding:1.5pt 3pt;">${escapeHtml(m[mr.key])}</td>
+                  <td width="10%" style="border:1pt solid #334155;font-family:Calibri,Arial,sans-serif;font-size:9.2pt;padding:1.5pt 3pt;">${mr.unit}</td>
                 </tr>`; }).join("")}
             </table>
-            <p style="margin:1.5pt 0;"><b>Left atrium:</b> ${escapeHtml(mo.la)}</p>
-            <p style="margin:2pt 0 1pt 0;"><b>Left ventricle:</b></p>
-            <ul style="margin:0 0 2pt 24pt;"><li><b>Cavity:</b> ${escapeHtml(mo.lv_cavity)}</li><li><b>Mass:</b> ${escapeHtml(mo.lv_mass)}</li><li><b>Motion:</b> ${escapeHtml(mo.lv_motion)}</li></ul>
-            <p style="margin:2pt 0 1pt 0;"><b>Mitral valve:</b></p>
-            <p style="margin:0 0 1pt 16pt;"><b>2D:</b></p>
-            <ul style="margin:0 0 2pt 32pt;"><li><b>Thickness:</b> ${escapeHtml(mo.mv_thickness)}</li><li><b>Calcifications:</b> ${escapeHtml(mo.mv_calc)}</li><li><b>Motion:</b> ${escapeHtml(mo.mv_motion)}</li><li><b>Subvalvular app:</b> ${escapeHtml(mo.mv_subvalv)}</li><li><b>Score:</b> ${escapeHtml(mo.mv_score)}</li></ul>
-            <p style="margin:0 0 2pt 16pt;"><b>M-mode:</b> ${escapeHtml(mo.mv_mmode)}</p>
-            <p style="margin:2pt 0 1pt 0;"><b>Aortic valve:</b></p>
-            <ul style="margin:0 0 2pt 24pt;"><li><b>2D:</b> ${escapeHtml(mo.av_2d)}</li><li><b>M-mode:</b> ${escapeHtml(mo.av_mmode)}</li></ul>
-            <p style="margin:1.5pt 0;"><b>Right atrium:</b> ${escapeHtml(mo.ra)}</p>
-            <p style="margin:1.5pt 0;"><b>Right ventricle:</b> ${escapeHtml(mo.rv)}</p>
-            <p style="margin:1.5pt 0;"><b>Tricuspid valve:</b> ${escapeHtml(mo.tv)}</p>
-            <p style="margin:1.5pt 0;"><b>Pulmonary valve:</b> ${escapeHtml(mo.pv)}</p>
-            <p style="margin:1.5pt 0;"><b>IAS:</b> ${escapeHtml(mo.ias)} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <b>IVS:</b> ${escapeHtml(mo.ivs)}</p>
-            <p style="margin:1.5pt 0;"><b>Great vessels:</b> ${escapeHtml(mo.great_arteries)}</p>
+            <p style="margin:1pt 0;"><b>Left atrium:</b> ${escapeHtml(mo.la)}</p>
+            <p style="margin:1pt 0;"><b>Left ventricle:</b></p>
+            <p style="margin:0.5pt 0 0.5pt 18pt;">&bull; <b>Cavity:</b> ${escapeHtml(mo.lv_cavity)}</p>
+            <p style="margin:0.5pt 0 0.5pt 18pt;">&bull; <b>Mass:</b> ${escapeHtml(mo.lv_mass)}</p>
+            <p style="margin:0.5pt 0 0.5pt 18pt;">&bull; <b>Motion:</b> ${escapeHtml(mo.lv_motion)}</p>
+            <p style="margin:1pt 0;"><b>Mitral valve:</b> &nbsp;<b>2D:</b></p>
+            <p style="margin:0.5pt 0 0.5pt 24pt;">&bull; <b>Thickness:</b> ${escapeHtml(mo.mv_thickness)}</p>
+            <p style="margin:0.5pt 0 0.5pt 24pt;">&bull; <b>Calcifications:</b> ${escapeHtml(mo.mv_calc)}</p>
+            <p style="margin:0.5pt 0 0.5pt 24pt;">&bull; <b>Motion:</b> ${escapeHtml(mo.mv_motion)}</p>
+            <p style="margin:0.5pt 0 0.5pt 24pt;">&bull; <b>Subvalvular app:</b> ${escapeHtml(mo.mv_subvalv)} &nbsp;|&nbsp; <b>Score:</b> ${escapeHtml(mo.mv_score)}</p>
+            <p style="margin:0.5pt 0 1pt 14pt;"><b>M-mode:</b> ${escapeHtml(mo.mv_mmode)}</p>
+            <p style="margin:1pt 0;"><b>Aortic valve:</b></p>
+            <p style="margin:0.5pt 0 0.5pt 18pt;">&bull; <b>2D:</b> ${escapeHtml(mo.av_2d)}</p>
+            <p style="margin:0.5pt 0 0.5pt 18pt;">&bull; <b>M-mode:</b> ${escapeHtml(mo.av_mmode)}</p>
+            <p style="margin:1pt 0;"><b>Right atrium:</b> ${escapeHtml(mo.ra)}</p>
+            <p style="margin:1pt 0;"><b>Right ventricle:</b> ${escapeHtml(mo.rv)}</p>
+            <p style="margin:1pt 0;"><b>Tricuspid valve:</b> ${escapeHtml(mo.tv)}</p>
+            <p style="margin:1pt 0;"><b>Pulmonary valve:</b> ${escapeHtml(mo.pv)}</p>
+            <p style="margin:1pt 0;"><b>IAS:</b> ${escapeHtml(mo.ias)} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <b>IVS:</b> ${escapeHtml(mo.ivs)}</p>
+            <p style="margin:1pt 0;"><b>Great vessels:</b> ${escapeHtml(mo.great_arteries)}</p>
             ${cFtr}
 
-            <br clear="all" style="page-break-before:always;" />
+            ${pageBreak}
             ${cHdr}
-            <p style="margin:2pt 0 6pt 0;"><b>Pericardium:</b> ${escapeHtml(mo.pericardium)}</p>
-            <p style="font-size:11.5pt;font-weight:bold;text-decoration:underline;margin:2pt 0 4pt 0;">Doppler and CFM:</p>
-            <table width="100%" cellspacing="0" cellpadding="3" style="border-collapse:collapse;font-size:9.5pt;margin-bottom:10pt;">
-              <tr><td rowspan="3" width="12%" style="background:#f1f5f9;font-weight:bold;">Mitral<br/>valve</td><td><b>Pvd:</b></td><td>${escapeHtml(d.mv_pvd)}</td><td>m/s</td><td><b>PGmax:</b></td><td>${escapeHtml(d.mv_pgmax)}</td><td>mmHg</td><td><b>PGmean:</b></td><td>${escapeHtml(d.mv_pgmean)}</td><td>mmHg</td></tr>
-              <tr><td><b>E/A:</b></td><td colspan="2">${escapeHtml(d.mv_ea)}</td><td><b>E'/A'</b></td><td colspan="2">${escapeHtml(d.mv_eprime)}</td><td><b>Grade</b></td><td colspan="2">${escapeHtml(d.mv_grade)}</td></tr>
-              <tr style="border-bottom:1pt solid #cbd5e1;"><td><b>MR:</b></td><td colspan="2">${escapeHtml(d.mv_mr)}</td><td><b>Degree:</b></td><td colspan="2">${escapeHtml(d.mv_mr_deg)}</td><td><b>MVA:</b></td><td>${escapeHtml(d.mv_mva)}</td><td>cm²</td></tr>
-              <tr><td rowspan="2" style="background:#f1f5f9;font-weight:bold;">Aortic<br/>valve</td><td><b>Pvd:</b></td><td>${escapeHtml(d.av_pvs)}</td><td>m/s</td><td><b>PGmax:</b></td><td>${escapeHtml(d.av_pgmax)}</td><td>mmHg</td><td><b>PGmean:</b></td><td>${escapeHtml(d.av_pgmean)}</td><td>mmHg</td></tr>
-              <tr style="border-bottom:1pt solid #cbd5e1;"><td><b>AR:</b></td><td colspan="2">${escapeHtml(d.av_ar)}</td><td><b>Degree:</b></td><td colspan="2">${escapeHtml(d.av_ar_deg)}</td><td><b>AVA:</b></td><td>${escapeHtml(d.av_ava)}</td><td>cm²</td></tr>
-              <tr><td rowspan="3" style="background:#f1f5f9;font-weight:bold;">Pulmonic<br/>valve</td><td><b>Pvd:</b></td><td>${escapeHtml(d.pv_pvs)}</td><td>m/s</td><td><b>PGmax:</b></td><td>${escapeHtml(d.pv_pgmax)}</td><td>mmHg</td><td><b>PGmean:</b></td><td>${escapeHtml(d.pv_pgmean)}</td><td>mmHg</td></tr>
-              <tr><td><b>PR:</b></td><td colspan="2">${escapeHtml(d.pv_pr)}</td><td><b>Degree:</b></td><td colspan="2">${escapeHtml(d.pv_pr_deg)}</td><td><b>PVA:</b></td><td>${escapeHtml(d.pv_pva)}</td><td>cm²</td></tr>
-              <tr style="border-bottom:1pt solid #cbd5e1;"><td><b>PASP:</b></td><td>${escapeHtml(d.pv_rvsp)}</td><td>mmHg</td><td><b>Degree of PHTN:</b></td><td colspan="2">${escapeHtml(d.pv_ph_deg)}</td><td><b>mPAP:</b></td><td>${escapeHtml(d.pv_mpap)}</td><td>mmHg</td></tr>
-              <tr><td rowspan="2" style="background:#f1f5f9;font-weight:bold;">Tricuspid<br/>valve</td><td><b>Pvd:</b></td><td>${escapeHtml(d.tv_pvd)}</td><td>m/s</td><td><b>PGmax:</b></td><td>${escapeHtml(d.tv_pgmax)}</td><td>mmHg</td><td><b>PGmean:</b></td><td>${escapeHtml(d.tv_pgmean)}</td><td>mmHg</td></tr>
-              <tr><td><b>TR:</b></td><td colspan="2">${escapeHtml(d.tv_tr)}</td><td><b>Degree:</b></td><td colspan="2">${escapeHtml(d.tv_tr_deg)}</td><td><b>TVA:</b></td><td>${escapeHtml(d.tv_tva)}</td><td>cm²</td></tr>
+            <p style="margin:1pt 0 4pt 0;"><b>Pericardium:</b> ${escapeHtml(mo.pericardium)}</p>
+            <p style="font-size:10.5pt;font-weight:bold;text-decoration:underline;margin:2pt 0 3pt 0;">Doppler and CFM:</p>
+            <table width="100%" cellspacing="0" cellpadding="2" style="border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:9pt;margin-bottom:6pt;">
+              <tr><td rowspan="3" width="12%" style="background:#f1f5f9;font-weight:bold;font-size:9pt;padding:2pt;">Mitral<br/>valve</td><td style="font-size:9pt;padding:1.5pt;"><b>Pvd:</b></td><td style="font-size:9pt;padding:1.5pt;">${escapeHtml(d.mv_pvd)}</td><td style="font-size:9pt;padding:1.5pt;">m/s</td><td style="font-size:9pt;padding:1.5pt;"><b>PGmax:</b></td><td style="font-size:9pt;padding:1.5pt;">${escapeHtml(d.mv_pgmax)}</td><td style="font-size:9pt;padding:1.5pt;">mmHg</td><td style="font-size:9pt;padding:1.5pt;"><b>PGmean:</b></td><td style="font-size:9pt;padding:1.5pt;">${escapeHtml(d.mv_pgmean)}</td><td style="font-size:9pt;padding:1.5pt;">mmHg</td></tr>
+              <tr><td style="font-size:9pt;padding:1.5pt;"><b>E/A:</b></td><td colspan="2" style="font-size:9pt;padding:1.5pt;">${escapeHtml(d.mv_ea)}</td><td style="font-size:9pt;padding:1.5pt;"><b>E'/A'</b></td><td colspan="2" style="font-size:9pt;padding:1.5pt;">${escapeHtml(d.mv_eprime)}</td><td style="font-size:9pt;padding:1.5pt;"><b>Grade</b></td><td colspan="2" style="font-size:9pt;padding:1.5pt;">${escapeHtml(d.mv_grade)}</td></tr>
+              <tr style="border-bottom:1pt solid #cbd5e1;"><td style="font-size:9pt;padding:1.5pt;"><b>MR:</b></td><td colspan="2" style="font-size:9pt;padding:1.5pt;">${escapeHtml(d.mv_mr)}</td><td style="font-size:9pt;padding:1.5pt;"><b>Degree:</b></td><td colspan="2" style="font-size:9pt;padding:1.5pt;">${escapeHtml(d.mv_mr_deg)}</td><td style="font-size:9pt;padding:1.5pt;"><b>MVA:</b></td><td style="font-size:9pt;padding:1.5pt;">${escapeHtml(d.mv_mva)}</td><td style="font-size:9pt;padding:1.5pt;">cm²</td></tr>
+              <tr><td rowspan="2" style="background:#f1f5f9;font-weight:bold;font-size:9pt;padding:2pt;">Aortic<br/>valve</td><td style="font-size:9pt;padding:1.5pt;"><b>Pvd:</b></td><td style="font-size:9pt;padding:1.5pt;">${escapeHtml(d.av_pvs)}</td><td style="font-size:9pt;padding:1.5pt;">m/s</td><td style="font-size:9pt;padding:1.5pt;"><b>PGmax:</b></td><td style="font-size:9pt;padding:1.5pt;">${escapeHtml(d.av_pgmax)}</td><td style="font-size:9pt;padding:1.5pt;">mmHg</td><td style="font-size:9pt;padding:1.5pt;"><b>PGmean:</b></td><td style="font-size:9pt;padding:1.5pt;">${escapeHtml(d.av_pgmean)}</td><td style="font-size:9pt;padding:1.5pt;">mmHg</td></tr>
+              <tr style="border-bottom:1pt solid #cbd5e1;"><td style="font-size:9pt;padding:1.5pt;"><b>AR:</b></td><td colspan="2" style="font-size:9pt;padding:1.5pt;">${escapeHtml(d.av_ar)}</td><td style="font-size:9pt;padding:1.5pt;"><b>Degree:</b></td><td colspan="2" style="font-size:9pt;padding:1.5pt;">${escapeHtml(d.av_ar_deg)}</td><td style="font-size:9pt;padding:1.5pt;"><b>AVA:</b></td><td style="font-size:9pt;padding:1.5pt;">${escapeHtml(d.av_ava)}</td><td style="font-size:9pt;padding:1.5pt;">cm²</td></tr>
+              <tr><td rowspan="3" style="background:#f1f5f9;font-weight:bold;font-size:9pt;padding:2pt;">Pulmonic<br/>valve</td><td style="font-size:9pt;padding:1.5pt;"><b>Pvd:</b></td><td style="font-size:9pt;padding:1.5pt;">${escapeHtml(d.pv_pvs)}</td><td style="font-size:9pt;padding:1.5pt;">m/s</td><td style="font-size:9pt;padding:1.5pt;"><b>PGmax:</b></td><td style="font-size:9pt;padding:1.5pt;">${escapeHtml(d.pv_pgmax)}</td><td style="font-size:9pt;padding:1.5pt;">mmHg</td><td style="font-size:9pt;padding:1.5pt;"><b>PGmean:</b></td><td style="font-size:9pt;padding:1.5pt;">${escapeHtml(d.pv_pgmean)}</td><td style="font-size:9pt;padding:1.5pt;">mmHg</td></tr>
+              <tr><td style="font-size:9pt;padding:1.5pt;"><b>PR:</b></td><td colspan="2" style="font-size:9pt;padding:1.5pt;">${escapeHtml(d.pv_pr)}</td><td style="font-size:9pt;padding:1.5pt;"><b>Degree:</b></td><td colspan="2" style="font-size:9pt;padding:1.5pt;">${escapeHtml(d.pv_pr_deg)}</td><td style="font-size:9pt;padding:1.5pt;"><b>PVA:</b></td><td style="font-size:9pt;padding:1.5pt;">${escapeHtml(d.pv_pva)}</td><td style="font-size:9pt;padding:1.5pt;">cm²</td></tr>
+              <tr style="border-bottom:1pt solid #cbd5e1;"><td style="font-size:9pt;padding:1.5pt;"><b>PASP:</b></td><td style="font-size:9pt;padding:1.5pt;">${escapeHtml(d.pv_rvsp)}</td><td style="font-size:9pt;padding:1.5pt;">mmHg</td><td style="font-size:9pt;padding:1.5pt;"><b>Degree of PHTN:</b></td><td colspan="2" style="font-size:9pt;padding:1.5pt;">${escapeHtml(d.pv_ph_deg)}</td><td style="font-size:9pt;padding:1.5pt;"><b>mPAP:</b></td><td style="font-size:9pt;padding:1.5pt;">${escapeHtml(d.pv_mpap)}</td><td style="font-size:9pt;padding:1.5pt;">mmHg</td></tr>
+              <tr><td rowspan="2" style="background:#f1f5f9;font-weight:bold;font-size:9pt;padding:2pt;">Tricuspid<br/>valve</td><td style="font-size:9pt;padding:1.5pt;"><b>Pvd:</b></td><td style="font-size:9pt;padding:1.5pt;">${escapeHtml(d.tv_pvd)}</td><td style="font-size:9pt;padding:1.5pt;">m/s</td><td style="font-size:9pt;padding:1.5pt;"><b>PGmax:</b></td><td style="font-size:9pt;padding:1.5pt;">${escapeHtml(d.tv_pgmax)}</td><td style="font-size:9pt;padding:1.5pt;">mmHg</td><td style="font-size:9pt;padding:1.5pt;"><b>PGmean:</b></td><td style="font-size:9pt;padding:1.5pt;">${escapeHtml(d.tv_pgmean)}</td><td style="font-size:9pt;padding:1.5pt;">mmHg</td></tr>
+              <tr><td style="font-size:9pt;padding:1.5pt;"><b>TR:</b></td><td colspan="2" style="font-size:9pt;padding:1.5pt;">${escapeHtml(d.tv_tr)}</td><td style="font-size:9pt;padding:1.5pt;"><b>Degree:</b></td><td colspan="2" style="font-size:9pt;padding:1.5pt;">${escapeHtml(d.tv_tr_deg)}</td><td style="font-size:9pt;padding:1.5pt;"><b>TVA:</b></td><td style="font-size:9pt;padding:1.5pt;">${escapeHtml(d.tv_tva)}</td><td style="font-size:9pt;padding:1.5pt;">cm²</td></tr>
             </table>
-            <p style="font-size:11.5pt;font-weight:bold;text-decoration:underline;margin:4pt 0;">Conclusion:</p>
-            <table width="100%" cellspacing="0" cellpadding="8" style="border:3pt double #000000;background:#ffffff;">
+            <p style="font-size:10.5pt;font-weight:bold;text-decoration:underline;margin:3pt 0;">Conclusion:</p>
+            <table width="100%" cellspacing="0" cellpadding="5" style="border:2.5pt double #000000;background:#ffffff;">
               <tr><td>
-                ${titleLine ? `<p style="font-weight:bold;text-decoration:underline;font-size:11pt;margin:0 0 4pt 0;">${escapeHtml(titleLine)}</p>` : ""}
-                <ul style="margin:0 0 6pt 18pt;font-size:10.5pt;line-height:1.45;">
-                  ${conc.map(c => `<li style="margin-bottom:2pt;">${escapeHtml(c)}</li>`).join("")}
-                </ul>
-                ${summaryLine ? `<p align="center" style="font-weight:bold;font-style:italic;text-decoration:underline;font-size:11pt;margin:6pt 0 0 0;">${escapeHtml(summaryLine).replace(/\n/g, "<br/>")}</p>` : ""}
+                ${titleLine ? `<p style="font-weight:bold;text-decoration:underline;font-size:10pt;margin:0 0 3pt 0;">${escapeHtml(titleLine)}</p>` : ""}
+                ${conc.map(c => `<p style="margin:1.5pt 0 1.5pt 12pt;font-size:9.5pt;line-height:1.25;">&bull; ${escapeHtml(c)}</p>`).join("")}
+                ${summaryLine ? `<p align="center" style="font-weight:bold;font-style:italic;text-decoration:underline;font-size:10pt;margin:5pt 0 0 0;">${escapeHtml(summaryLine).replace(/\n/g, "<br/>")}</p>` : ""}
               </td></tr>
             </table>
-            <p align="right" style="margin-top:16pt;font-size:11pt;font-weight:bold;line-height:1.45;">Much Obliged,<br/>${escapeHtml(p.physician || "Reporting Cardiologist")}<br/>MSc. Cardiology</p>
+            <p align="right" style="margin-top:10pt;font-size:10pt;font-weight:bold;line-height:1.3;">Much Obliged,<br/>${escapeHtml(p.physician || "Reporting Cardiologist")}<br/>MSc. Cardiology</p>
             ${cFtr}
           </div>`;
       } else {
-        // Unified EgSC / EEWG 2024 Exact Fig. 1A & Fig. 1B Word Layout (1:1 match with Print/PDF + rasterized PNG Bull's-Eye)
+        // Unified EgSC / EEWG 2024 Compact Strict 2-Page A4 Word Layout (Fig. 1A & Fig. 1B)
         const bullPng = await svgToPngDataUri(buildBullseyeSVG(186, false), 186, 186);
         const sv = computeEgscSeverities();
         const wmsi = computeWMSI();
@@ -3517,7 +3533,7 @@
         const rvBasal = rvParts[0] ? cmToMmStr(rvParts[0]) : (m.rvd && !isNaN(parseFloat(m.rvd)) ? cmToMmStr(m.rvd) : "");
         const rvMid   = rvParts[1] ? cmToMmStr(rvParts[1]) : "";
         const win = (e.window || "Good").toLowerCase();
-        const chk = (cond) => cond ? "&#9745;" : "&#9744;";
+        const chk = (cond) => cond ? "<b>[x]</b>" : "[ ]";
 
         const ddGr = (d.mv_grade || "").toLowerCase();
         const isDd1 = ddGr === "i" || ddGr.includes("1");
@@ -3528,284 +3544,279 @@
         const pleu = (e.pleuralEffusion || "Absent").toLowerCase();
         const hasEff = (mo.pericardium || "").toLowerCase().includes("effusion") && !(mo.pericardium || "").toLowerCase().includes("no ");
 
-        const thS = "background:#d9e1f2;color:#0f172a;font-weight:bold;border:1pt solid #1f3864;padding:2pt 3pt;text-align:center;font-size:8pt;";
-        const tdL = "border:1pt solid #1f3864;padding:1.8pt 4pt;font-weight:bold;font-size:7.8pt;color:#0f172a;";
-        const tdV = "border:1pt solid #1f3864;padding:1.8pt 3pt;text-align:center;font-weight:bold;font-size:7.8pt;color:#0f172a;";
-        const tdN = "border:1pt solid #1f3864;padding:1.8pt 3pt;text-align:center;font-size:7.5pt;color:#0f172a;";
-        const secRed = "border:1pt solid #1f3864;padding:2pt 4pt;text-align:center;font-weight:bold;font-size:8pt;color:#c00000;background:#ffffff;";
-        const secNavy = "border:1pt solid #1f3864;padding:2pt 4pt;font-weight:bold;font-size:8.5pt;color:#1f3864;background:#f2f5fa;";
+        const fn = "font-family:Calibri,Arial,sans-serif;";
+        const p0 = (txt, st="") => `<p style="margin-top:0pt;margin-bottom:0pt;padding:0;line-height:94%;${st}">${txt}</p>`;
+        const dmTd = `${fn}font-size:7.2pt;padding:0.3pt 2pt;color:#0f172a;`;
+        const thS = `${fn}background:#d9e1f2;color:#0f172a;font-weight:bold;border:0.6pt solid #1f3864;padding:0.25pt 2pt;text-align:center;font-size:6.4pt;`;
+        const tdL = `${fn}border:0.6pt solid #1f3864;padding:0.15pt 2pt;font-weight:bold;font-size:6.4pt;color:#0f172a;`;
+        const tdV = `${fn}border:0.6pt solid #1f3864;padding:0.15pt 2pt;text-align:center;font-weight:bold;font-size:6.4pt;color:#0f172a;`;
+        const tdN = `${fn}border:0.6pt solid #1f3864;padding:0.15pt 2pt;text-align:center;font-size:6.3pt;color:#0f172a;`;
+        const secRed = `${fn}border:0.6pt solid #1f3864;padding:0.15pt 2pt;text-align:center;font-weight:bold;font-size:6.4pt;color:#c00000;background:#ffffff;`;
+        const secNavy = `${fn}border:0.6pt solid #1f3864;padding:0.25pt 2pt;font-weight:bold;font-size:7.2pt;color:#1f3864;background:#f2f5fa;`;
         const arRight = e.brandPreset === "clinic"
           ? "وحدة الموجات الصوتية على القلب<br/>قسم أمراض القلب والأوعية الدموية"
           : (e.brandPreset === "hospital" ? "المستشفى العام / المركز الطبي<br/>عيادة القلب والأوعية الدموية" : "EgSC · EEWG");
 
+        const c3 = (l, v, n, bg="", lColor="") => `<td style="${tdL}${bg ? "background:" + bg + ";" : ""}${lColor ? "color:" + lColor + ";" : ""}">${p0(l, "font-size:6.4pt;")}</td><td style="${tdV}${bg ? "background:" + bg + ";" : ""}">${p0(v || "&nbsp;", "font-size:6.4pt;text-align:center;")}</td><td style="${tdN}${bg ? "background:" + bg + ";" : ""}">${p0(n || "&nbsp;", "font-size:6.3pt;text-align:center;")}</td>`;
+        const cNavy = (txt) => `<td colspan="3" style="${secNavy}">${p0(txt, "font-size:7.3pt;")}</td>`;
+        const cRed = (txt) => `<td style="${secRed}">${p0(txt, "font-size:7pt;text-align:center;")}</td><td style="${tdV}">${p0("&nbsp;", "font-size:6.4pt;")}</td><td style="${tdN}">${p0("&nbsp;", "font-size:6.3pt;")}</td>`;
+        const cHdr = () => `<th style="${thS}">${p0("Parameter", "font-size:7pt;text-align:center;")}</th><th style="${thS}">${p0("Measured", "font-size:7pt;text-align:center;")}</th><th style="${thS}">${p0("Normal value", "font-size:7pt;text-align:center;")}</th>`;
+        const cGap = `<td style="border:none;padding:0;width:2%;font-size:1pt;line-height:1pt;"></td>`;
+        const cBlank3 = `<td colspan="3" style="border:none;padding:0;font-size:1pt;line-height:1pt;"></td>`;
+
+        const leftRows = [
+          cHdr(),
+          cNavy("LEFT VENTRICLE"),
+          cRed("Dimensions &amp; Volumes"),
+          c3("IVSd (mm)", escapeHtml(cmToMmStr(m.ivsd)), "&lt;= 12(M) &lt;= 11(F)"),
+          c3("LVEDD (mm)", escapeHtml(cmToMmStr(m.edd)), "&lt;= 56 (M) &lt;= 51(F)"),
+          c3("LVESD (mm)", escapeHtml(cmToMmStr(m.esd)), "&lt;= 41 (M) &lt;= 37(F)"),
+          c3("PWd (mm)", escapeHtml(cmToMmStr(m.pwd)), "&lt;= 12(M) &lt;= 12(F)"),
+          c3("FS (%)", escapeHtml(m.fs), "(25 &ndash; 45 %)"),
+          c3("EF (M mode) (%)", escapeHtml(m.ef), "&gt; 54(M) &gt; 57(F)", "#e9edf4"),
+          c3("RWT (cm)", escapeHtml(e.rwt), "&lt;= 0.42"),
+          c3("LVM (gm)", escapeHtml(e.lvm), "&lt;= 219(M) &lt;= 173(F)"),
+          c3("LVMI (gm/m²)", escapeHtml(e.lvmi), "&lt;= 102(M) &lt;= 88(F)"),
+          c3("LVEDV (ml)", escapeHtml(e.lvedv), "&lt; 156(M) &lt; 121(F)"),
+          c3("LVESV (ml)", escapeHtml(e.lvesv), "&lt; 62(M) &lt; 47(F)"),
+          c3("MAPSE (mm)", escapeHtml(cmToMmStr(e.mapse)), "&gt;= 12", "#e9edf4"),
+          cRed("Systolic Function"),
+          c3("EF (Biplane) (%)", escapeHtml(e.efBiplane), "&gt; 52(M) &gt; 54(F)", "#e9edf4"),
+          c3("LV SVi (ml/m²)", escapeHtml(e.lvSvi), "&gt; 35 ml/m²"),
+          c3("S' Septal (cm/s)", escapeHtml(e.sSeptal), "(6.0&ndash;10.9)"),
+          c3("S' Lateral (cm/s)", escapeHtml(e.sLateral), "(6.7&ndash;14.6)"),
+          c3('<span style="color:#c00000;">*</span>LV GLS (%)', escapeHtml(e.gls), "&gt;= 20 %"),
+          c3('<span style="color:#c00000;">*</span>LV 3D EF%', escapeHtml(e.ef3d), "&gt; 54(M) &gt; 57(F)"),
+          c3("Wall Motion / WMSI", wmsi, `${chk(isNormWm)} Norm &nbsp;${chk(!isNormWm)} Abn`),
+          c3("LV thrombi / masses", "", `${chk(!hasThrombus)} Abs &nbsp;${chk(hasThrombus)} Pres`, "", "#c00000"),
+          cNavy("RIGHT VENTRICLE"),
+          cRed("Dimensions"),
+          c3("Basal diameter (mm)", escapeHtml(rvBasal), "&lt;= 42"),
+          c3("Mid diameter (mm)", escapeHtml(rvMid), "&lt; 36"),
+          c3("RVOT proximal (mm)", escapeHtml(e.rvotProx), "&lt; 36"),
+          c3("RVOT distal (mm)", escapeHtml(e.rvotDist), "&lt; 28"),
+          cRed("Systolic Function"),
+          c3("TAPSE (mm)", escapeHtml(cmToMmStr(e.tapse)), "&gt; 17"),
+          c3("RV S velocity (cm/s)", escapeHtml(e.rvS), "&gt; 9.5"),
+          c3("Fractional area &Delta; (%)", escapeHtml(e.rvFac), "&gt; 35"),
+          c3("Tricuspid annular S'", escapeHtml(e.trAnnS || e.rvS), "&gt; 9.5"),
+          c3('<span style="color:#c00000;">*</span>Free wall GLS (%)', escapeHtml(e.rvGls), "&gt; 23")
+        ];
+
+        const bullCell = `<td colspan="3" rowspan="20" align="center" valign="middle" style="${fn}border:1pt solid #1f3864;padding:3pt;">
+          ${p0("WALL MOTION SCORE INDEX", "font-size:7.6pt;font-weight:bold;color:#1f3864;text-align:center;")}
+          ${p0("17-Segment LV Bull's-Eye (B&amp;W Print Ready)", "font-size:6.5pt;font-weight:bold;color:#334155;text-align:center;margin-bottom:2pt;")}
+          ${bullPng ? `<img src="${bullPng}" width="138" height="138" />` : ""}
+          ${p0(`<b>WMSI = ${wmsi}</b> (${isNormWm ? "Normal" : "Abnormal"} · Sum / 17)<br/><b>1:</b>Norm &nbsp;<b>2:</b>Hypo(H) &nbsp;<b>3:</b>Akin(A) &nbsp;<b>4:</b>Dysk(D) &nbsp;<b>5:</b>Aneur`, "font-size:6.3pt;text-align:center;margin-top:2pt;color:#0f172a;line-height:115%;")}
+        </td>`;
+
+        const rightMap = {
+          0: bullCell,
+          20: cBlank3,
+          21: cHdr(),
+          22: cNavy("AORTA &amp; AORTIC ROOT"),
+          23: c3("Annulus (cm)", escapeHtml(e.aoAnnulus), "&lt;= 3.2(M) &lt;= 2.9(F)"),
+          24: c3("Sinuses of Valsalva (cm)", escapeHtml(m.ao), "&lt;= 4.0(M) &lt;= 3.6(F)"),
+          25: c3("Sinotubular junction (cm)", escapeHtml(e.aoStj), "&lt;= 3.6(M) &lt;= 3.2(F)"),
+          26: c3("Proximal ascending (cm)", escapeHtml(e.aoAsc), "&lt;= 3.8(M) &lt;= 3.5(F)"),
+          27: cBlank3,
+          28: cHdr(),
+          29: cNavy("RIGHT ATRIUM, IVC &amp; TR <i>(if any)</i>"),
+          30: c3("RAVi (ml/m²)", escapeHtml(e.ravi), "&lt; 30(M) &lt; 28(F)"),
+          31: c3("IVC diameter (mm)", escapeHtml(cmToMmStr(e.ivcExp)), "&lt; 21"),
+          32: c3("IVC collapsibility (%)", escapeHtml(e.ivcCollap || mo.ivc), "&gt; 50"),
+          33: c3("TR jet velocity (m/s)", escapeHtml(e.trVmax), "&lt; 2.8"),
+          34: c3("Estimated PASP (mmHg)", escapeHtml(d.pv_rvsp), "&lt; 31"),
+          35: `<td colspan="3" style="border:none;padding:0;text-align:right;">${p0("*: If available", "font-size:6.3pt;color:#c00000;font-weight:bold;text-align:right;")}</td>`
+        };
+
+        const flatGridRows = leftRows.map((lCells, idx) => {
+          const rCells = (idx >= 1 && idx <= 19) ? "" : (rightMap[idx] || cBlank3);
+          return `<tr style="height:7.5pt;">${lCells}${cGap}${rCells}</tr>`;
+        }).join("");
+
         bodyHtml = `
-          <div style="font-family:Calibri,Arial,sans-serif;font-size:8.5pt;color:#0f172a;">
+          <div style="${fn}font-size:7.6pt;color:#0f172a;">
             <!-- PAGE A (Fig. 1A) -->
-            <table width="100%" cellspacing="0" cellpadding="8" style="border:1.5pt solid #1f3864;border-collapse:collapse;">
-              <tr><td>
-                <!-- Header -->
-                <table width="100%" cellspacing="0" cellpadding="2" style="border-bottom:2pt solid ${escapeHtml(accent)};margin-bottom:6pt;">
-                  <tr>
-                    ${brandLogo ? `<td width="18%" valign="middle"><img src="${brandLogo}" height="38" /></td>` : ""}
-                    <td valign="middle">
-                      <div style="font-size:13pt;font-weight:bold;color:${escapeHtml(accent)};">${escapeHtml(e.brandSubtitle || "Adult Transthoracic Echocardiography Report")}</div>
-                      <div style="font-size:8.5pt;font-weight:bold;color:#334155;">${escapeHtml(e.brandTitle || "Egyptian Society of Cardiology (EgSC) · EEWG Unified Format")}</div>
-                    </td>
-                    <td width="28%" align="right" valign="middle" dir="rtl" style="font-family:Arial,sans-serif;font-size:8.5pt;font-weight:bold;color:#1f3864;line-height:1.3;">${arRight}</td>
-                  </tr>
-                </table>
+            <table width="100%" cellspacing="0" cellpadding="1" style="border-bottom:1.5pt solid ${escapeHtml(accent)};margin-bottom:3pt;">
+              <tr>
+                ${brandLogo ? `<td width="10%" valign="middle"><img src="${brandLogo}" height="24" /></td>` : ""}
+                <td valign="middle" style="${fn}">
+                  ${p0(escapeHtml(e.brandSubtitle || "Adult Transthoracic Echocardiography Report"), `font-size:11pt;font-weight:bold;color:${escapeHtml(accent)};`)}
+                  ${p0(escapeHtml(e.brandTitle || "Egyptian Society of Cardiology (EgSC) · EEWG Unified Format"), "font-size:7.3pt;font-weight:bold;color:#334155;margin-top:1pt;")}
+                </td>
+                <td width="30%" align="right" valign="middle" dir="rtl" style="font-family:Arial,sans-serif;font-size:7.8pt;font-weight:bold;color:#1f3864;">${p0(arRight, "font-size:7.8pt;line-height:115%;")}</td>
+              </tr>
+            </table>
 
-                <!-- Demographics -->
-                <table width="100%" cellspacing="0" cellpadding="1.5" style="font-size:8.5pt;margin-bottom:6pt;">
-                  <tr>
-                    <td width="52%"><b>Name:</b> ${escapeHtml(p.name || "______________________")}</td>
-                    <td width="28%"><b>Date:</b> ${escapeHtml(p.day || "__")} / ${escapeHtml(p.month || "__")} / ${escapeHtml(p.year || "____")}</td>
-                    <td width="20%" align="right"><b>Age(yrs):</b> ${escapeHtml(p.age || "____")}</td>
-                  </tr>
-                  <tr>
-                    <td colspan="3"><b>Reason for the study:</b> ${escapeHtml(e.indication || "____________________________________________")}</td>
-                  </tr>
-                  <tr>
-                    <td><b>Heart rhythm:</b> ${escapeHtml(e.rhythm || "Sinus")} &nbsp;&nbsp; <b>HR (bpm):</b> ${escapeHtml(e.hr || "____")}</td>
-                    <td><b>BP (mmHg):</b> ${escapeHtml(e.bp || "______")}</td>
-                    <td align="right"><b>Gender:</b> ${escapeHtml(p.sex || "____")}</td>
-                  </tr>
-                  <tr>
-                    <td><b>Weight (Kg):</b> ${escapeHtml(e.weight || "____")} &nbsp;&nbsp; <b>Height (cm):</b> ${escapeHtml(e.height || "____")}</td>
-                    <td><b>BSA (m²):</b> ${escapeHtml(e.bsa || "____")}</td>
-                    <td align="right"><b>Image quality:</b> ${chk(win.includes("good") || win.includes("adeq"))} Good ${chk(win.includes("fair"))} Fair ${chk(win.includes("poor") || win.includes("bad"))} Poor</td>
-                  </tr>
-                  <tr>
-                    <td colspan="2"><b>Machine type/model:</b> ${escapeHtml(e.machine || "Transthoracic Echo System")}</td>
-                    <td align="right"><b>Referring physician:</b> ${escapeHtml(p.referral || "______________")}</td>
-                  </tr>
-                </table>
+            <!-- Demographics -->
+            <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;margin-bottom:2pt;">
+              <tr>
+                <td width="50%" style="${dmTd}">${p0(`<b>Name:</b> ${escapeHtml(p.name || "______________________")}`, "font-size:7.6pt;")}</td>
+                <td width="28%" style="${dmTd}">${p0(`<b>Date:</b> ${escapeHtml(p.day || "__")} / ${escapeHtml(p.month || "__")} / ${escapeHtml(p.year || "____")}`, "font-size:7.6pt;")}</td>
+                <td width="22%" align="right" style="${dmTd}">${p0(`<b>Age(yrs):</b> ${escapeHtml(p.age || "____")}`, "font-size:7.6pt;text-align:right;")}</td>
+              </tr>
+              <tr>
+                <td colspan="3" style="${dmTd}">${p0(`<b>Reason for the study:</b> ${escapeHtml(e.indication || "____________________________________________")}`, "font-size:7.6pt;")}</td>
+              </tr>
+              <tr>
+                <td style="${dmTd}">${p0(`<b>Heart rhythm:</b> ${escapeHtml(e.rhythm || "Sinus")} &nbsp; <b>HR (bpm):</b> ${escapeHtml(e.hr || "____")}`, "font-size:7.6pt;")}</td>
+                <td style="${dmTd}">${p0(`<b>BP (mmHg):</b> ${escapeHtml(e.bp || "______")}`, "font-size:7.6pt;")}</td>
+                <td align="right" style="${dmTd}">${p0(`<b>Gender:</b> ${escapeHtml(p.sex || "____")}`, "font-size:7.6pt;text-align:right;")}</td>
+              </tr>
+              <tr>
+                <td style="${dmTd}">${p0(`<b>Weight (Kg):</b> ${escapeHtml(e.weight || "____")} &nbsp; <b>Height (cm):</b> ${escapeHtml(e.height || "____")}`, "font-size:7.6pt;")}</td>
+                <td style="${dmTd}">${p0(`<b>BSA (m²):</b> ${escapeHtml(e.bsa || "____")}`, "font-size:7.6pt;")}</td>
+                <td align="right" style="${dmTd}">${p0(`<b>Quality:</b> ${chk(win.includes("good") || win.includes("adeq"))} Good ${chk(win.includes("fair"))} Fair ${chk(win.includes("poor") || win.includes("bad"))} Poor`, "font-size:7.6pt;text-align:right;")}</td>
+              </tr>
+              <tr>
+                <td colspan="2" style="${dmTd}">${p0(`<b>Machine type/model:</b> ${escapeHtml(e.machine || "Transthoracic Echo System")}`, "font-size:7.6pt;")}</td>
+                <td align="right" style="${dmTd}">${p0(`<b>Referring:</b> ${escapeHtml(p.referral || "______________")}`, "font-size:7.6pt;text-align:right;")}</td>
+              </tr>
+            </table>
 
-                <!-- 2-Column Main Split -->
-                <table width="100%" cellspacing="0" cellpadding="0" style="border:none;">
-                  <tr>
-                    <!-- LEFT: LV + RV -->
-                    <td width="55%" valign="top" style="padding-right:6pt;">
-                      <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;border:1.5pt solid #1f3864;">
-                        <tr><th style="${thS}width:46%;">Parameter</th><th style="${thS}width:22%;">Measured value</th><th style="${thS}width:32%;">Normal value</th></tr>
-                        <tr><td colspan="3" style="${secNavy}">LEFT VENTRICLE</td></tr>
-                        <tr><td style="${secRed}">Dimensions &amp; Volumes</td><td style="${tdV}"></td><td style="${tdN}"></td></tr>
-                        <tr><td style="${tdL}">IVSd (mm)</td><td style="${tdV}">${escapeHtml(cmToMmStr(m.ivsd))}</td><td style="${tdN}">&le; 12(M) &le; 11(F)</td></tr>
-                        <tr><td style="${tdL}">LVEDD (mm)</td><td style="${tdV}">${escapeHtml(cmToMmStr(m.edd))}</td><td style="${tdN}">&le; 56 (M) &le; 51(F)</td></tr>
-                        <tr><td style="${tdL}">LVESD (mm)</td><td style="${tdV}">${escapeHtml(cmToMmStr(m.esd))}</td><td style="${tdN}">&le; 41 (M) &le; 37(F)</td></tr>
-                        <tr><td style="${tdL}">PWd (mm)</td><td style="${tdV}">${escapeHtml(cmToMmStr(m.pwd))}</td><td style="${tdN}">&le; 12(M) &le; 12(F)</td></tr>
-                        <tr><td style="${tdL}">FS (%)</td><td style="${tdV}">${escapeHtml(m.fs)}</td><td style="${tdN}">(25 &ndash; 45 %)</td></tr>
-                        <tr style="background:#e9edf4;"><td style="${tdL}">EF (M mode) (%)</td><td style="${tdV}">${escapeHtml(m.ef)}</td><td style="${tdN}">&gt; 54(M) &gt; 57(F)</td></tr>
-                        <tr><td style="${tdL}">RWT (cm)</td><td style="${tdV}">${escapeHtml(e.rwt)}</td><td style="${tdN}">&le; 0.42</td></tr>
-                        <tr><td style="${tdL}">LVM (gm)</td><td style="${tdV}">${escapeHtml(e.lvm)}</td><td style="${tdN}">&le; 219(M) &le; 173(F)</td></tr>
-                        <tr><td style="${tdL}">LVMI (gm/m²)</td><td style="${tdV}">${escapeHtml(e.lvmi)}</td><td style="${tdN}">&le; 102(M) &le; 88(F)</td></tr>
-                        <tr><td style="${tdL}">LVEDV (ml)</td><td style="${tdV}">${escapeHtml(e.lvedv)}</td><td style="${tdN}">&lt; 156(M) &lt; 121(F)</td></tr>
-                        <tr><td style="${tdL}">LVESV (ml)</td><td style="${tdV}">${escapeHtml(e.lvesv)}</td><td style="${tdN}">&lt; 62(M) &lt; 47(F)</td></tr>
-                        <tr style="background:#e9edf4;"><td style="${tdL}">MAPSE (mm)</td><td style="${tdV}">${escapeHtml(cmToMmStr(e.mapse))}</td><td style="${tdN}">&ge; 12</td></tr>
-                        <tr><td style="${secRed}">Systolic Function</td><td style="${tdV}"></td><td style="${tdN}"></td></tr>
-                        <tr style="background:#e9edf4;"><td style="${tdL}">EF (Biplane) (%)</td><td style="${tdV}">${escapeHtml(e.efBiplane)}</td><td style="${tdN}">&gt; 52(M) &gt; 54(F)</td></tr>
-                        <tr><td style="${tdL}">LV SVi (ml/m²)</td><td style="${tdV}">${escapeHtml(e.lvSvi)}</td><td style="${tdN}">&gt; 35 ml/m²</td></tr>
-                        <tr><td style="${tdL}">S' Septal (cm/s)</td><td style="${tdV}">${escapeHtml(e.sSeptal)}</td><td style="${tdN}">(6.0&ndash;10.9)</td></tr>
-                        <tr><td style="${tdL}">S' Lateral (cm/s)</td><td style="${tdV}">${escapeHtml(e.sLateral)}</td><td style="${tdN}">(6.7&ndash;14.6)</td></tr>
-                        <tr><td style="${tdL}"><span style="color:#c00000;">*</span>LV GLS (%)</td><td style="${tdV}">${escapeHtml(e.gls)}</td><td style="${tdN}">&ge; 20 %</td></tr>
-                        <tr><td style="${tdL}"><span style="color:#c00000;">*</span>LV 3D EF%</td><td style="${tdV}">${escapeHtml(e.ef3d)}</td><td style="${tdN}">&gt; 54(M) &gt; 57(F)</td></tr>
-                        <tr><td style="${tdL}">Resting Wall Motion / WMSI</td><td style="${tdV}">${wmsi}</td><td style="${tdN}text-align:left;">${chk(isNormWm)} Normal<br/>${chk(!isNormWm)} Abnormal</td></tr>
-                        <tr><td style="${tdL}color:#c00000;">LV thrombi / masses</td><td style="${tdV}"></td><td style="${tdN}text-align:left;">${chk(!hasThrombus)} Absent<br/>${chk(hasThrombus)} Present</td></tr>
-                        <tr><td colspan="3" style="${secNavy}">RIGHT VENTRICLE</td></tr>
-                        <tr><td style="${secRed}">Dimensions</td><td style="${tdV}"></td><td style="${tdN}"></td></tr>
-                        <tr><td style="${tdL}">Basal diameter (mm)</td><td style="${tdV}">${escapeHtml(rvBasal)}</td><td style="${tdN}">&le; 42</td></tr>
-                        <tr><td style="${tdL}">Mid diameter (mm)</td><td style="${tdV}">${escapeHtml(rvMid)}</td><td style="${tdN}">&lt; 36</td></tr>
-                        <tr><td style="${tdL}">RVOT proximal diameter (mm)</td><td style="${tdV}">${escapeHtml(e.rvotProx)}</td><td style="${tdN}">&lt; 36</td></tr>
-                        <tr><td style="${tdL}">RVOT distal diameter (mm)</td><td style="${tdV}">${escapeHtml(e.rvotDist)}</td><td style="${tdN}">&lt; 28</td></tr>
-                        <tr><td style="${secRed}">Systolic Function</td><td style="${tdV}"></td><td style="${tdN}"></td></tr>
-                        <tr><td style="${tdL}">TAPSE (mm)</td><td style="${tdV}">${escapeHtml(cmToMmStr(e.tapse))}</td><td style="${tdN}">&gt; 17</td></tr>
-                        <tr><td style="${tdL}">RV S velocity (cm/s)</td><td style="${tdV}">${escapeHtml(e.rvS)}</td><td style="${tdN}">&gt; 9.5</td></tr>
-                        <tr><td style="${tdL}">Fractional area &Delta; (%)</td><td style="${tdV}">${escapeHtml(e.rvFac)}</td><td style="${tdN}">&gt; 35</td></tr>
-                        <tr><td style="${tdL}">Tricuspid annular S' (cm/s)</td><td style="${tdV}">${escapeHtml(e.trAnnS || e.rvS)}</td><td style="${tdN}">&gt; 9.5</td></tr>
-                        <tr><td style="${tdL}"><span style="color:#c00000;">*</span>Free wall GLS (%)</td><td style="${tdV}">${escapeHtml(e.rvGls)}</td><td style="${tdN}">&gt; 23</td></tr>
-                      </table>
-                      <div style="font-size:7pt;color:#c00000;font-weight:bold;margin-top:2pt;">*: If available</div>
-                    </td>
+            <!-- Flat 7-Column Grid (Zero Nested Tables — 100% Word & LibreOffice Safe) -->
+            <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;table-layout:fixed;">
+              <colgroup>
+                <col width="24%" /><col width="11%" /><col width="19%" />
+                <col width="2%" />
+                <col width="20%" /><col width="9%" /><col width="15%" />
+              </colgroup>
+              ${flatGridRows}
+            </table>
+            
 
-                    <!-- RIGHT: Bull's-Eye + Aorta + RA/IVC/TR -->
-                    <td width="45%" valign="top">
-                      <table width="100%" cellspacing="0" cellpadding="5" style="border-collapse:collapse;border:1.5pt solid #1f3864;margin-bottom:6pt;">
-                        <tr><td align="center">
-                          <div style="font-size:8.5pt;font-weight:bold;color:#1f3864;">WALL MOTION SCORE INDEX</div>
-                          <div style="font-size:7.5pt;font-weight:bold;color:#334155;margin-bottom:2pt;">17-Segment LV Bull's-Eye (B&amp;W Print Ready)</div>
-                          ${bullPng ? `<img src="${bullPng}" width="165" height="165" />` : ""}
-                          <div style="font-size:7pt;text-align:center;border-top:1pt solid #cbd5e1;padding-top:3pt;margin-top:3pt;color:#0f172a;">
-                            <b>WMSI = ${wmsi}</b> (${isNormWm ? "Normal" : "Abnormal"} · Sum / 17)<br/>
-                            <b>1:</b>Norm(White) &nbsp; <b>2:</b>Hypo(H) &nbsp; <b>3:</b>Akin(A) &nbsp; <b>4:</b>Dysk(D) &nbsp; <b>5:</b>Aneur
-                          </div>
-                        </td></tr>
-                      </table>
+            <!-- PAGE B (Fig. 1B) -->
+            ${pageBreak}
+            <!-- 1. Diastolic Function & Filling Pressures -->
+            <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;border:1pt solid #1f3864;margin-bottom:5pt;">
+              <tr style="height:12pt;"><th colspan="5" style="${fn}background:#f2f2f2;color:#c00000;font-weight:bold;font-size:8pt;padding:1.5pt;border:0.6pt solid #1f3864;text-align:center;">${p0("Diastolic Function &amp; Filling Pressures", "font-size:8pt;text-align:center;")}</th></tr>
+              <tr style="height:11pt;"><td style="${tdL}width:30%;text-align:center;">${p0("Trans-mitral E velocity", "font-size:7pt;text-align:center;")}</td><td colspan="3" style="${tdV}">${p0(escapeHtml(e.eVel) || "&nbsp;", "font-size:7pt;text-align:center;")}</td><td style="${tdN}width:24%;">${p0("50&ndash;90 cm/s", "font-size:6.4pt;text-align:center;")}</td></tr>
+              <tr style="height:11pt;"><td style="${tdL}text-align:center;">${p0("Trans-mitral A velocity", "font-size:7pt;text-align:center;")}</td><td colspan="3" style="${tdV}">${p0(escapeHtml(e.aVel) || "&nbsp;", "font-size:7pt;text-align:center;")}</td><td style="${tdN}">${p0("45&ndash;88 cm/s", "font-size:6.4pt;text-align:center;")}</td></tr>
+              <tr style="height:11pt;"><td style="${tdL}text-align:center;">${p0("E/A ratio", "font-size:7pt;text-align:center;")}</td><td colspan="3" style="${tdV}">${p0(escapeHtml(d.mv_ea) || "&nbsp;", "font-size:7pt;text-align:center;")}</td><td style="${tdN}">${p0("(&gt; 0.8 &ndash; &lt; 2.0)", "font-size:6.4pt;text-align:center;")}</td></tr>
+              <tr style="height:11pt;"><td style="${tdL}text-align:center;">${p0("e' velocity (septal)", "font-size:7pt;text-align:center;")}</td><td colspan="3" style="${tdV}">${p0(escapeHtml(e.ePrimeSep) || "&nbsp;", "font-size:7pt;text-align:center;")}</td><td style="${tdN}">${p0("(&gt; 7 cm/s)", "font-size:6.4pt;text-align:center;")}</td></tr>
+              <tr style="height:11pt;"><td style="${tdL}text-align:center;">${p0("e' velocity (Lateral)", "font-size:7pt;text-align:center;")}</td><td colspan="3" style="${tdV}">${p0(escapeHtml(e.ePrimeLat) || "&nbsp;", "font-size:7pt;text-align:center;")}</td><td style="${tdN}">${p0("(&gt; 10 cm/s)", "font-size:6.4pt;text-align:center;")}</td></tr>
+              <tr style="height:11pt;"><td style="${tdL}text-align:center;">${p0("E/e' (average) ratio", "font-size:7pt;text-align:center;")}</td><td colspan="3" style="${tdV}">${p0(escapeHtml(e.eOverE) || "&nbsp;", "font-size:7pt;text-align:center;")}</td><td style="${tdN}">${p0("&lt; 14", "font-size:6.4pt;text-align:center;")}</td></tr>
+              <tr style="height:11pt;"><td style="${tdL}text-align:center;">${p0("LA diameter (cm)", "font-size:7pt;text-align:center;")}</td><td colspan="3" style="${tdV}">${p0(escapeHtml(m.la) || "&nbsp;", "font-size:7pt;text-align:center;")}</td><td style="${tdN}">${p0("1.9 &ndash; 4.0 cm", "font-size:6.4pt;text-align:center;")}</td></tr>
+              <tr style="height:11pt;"><td style="${tdL}text-align:center;">${p0("LAVi (ml/m²)", "font-size:7pt;text-align:center;")}</td><td colspan="3" style="${tdV}">${p0(escapeHtml(e.lavi) || "&nbsp;", "font-size:7pt;text-align:center;")}</td><td style="${tdN}">${p0("&lt;= 34 ml/m²", "font-size:6.4pt;text-align:center;")}</td></tr>
+              <tr style="height:11pt;">
+                <td rowspan="2" style="${tdL}text-align:center;">${p0("Estimated LAP", "font-size:7pt;text-align:center;")}</td>
+                <td style="${tdN}font-weight:bold;background:${isDdNorm ? "#dcfce7" : "#f8fafc"};">${p0("Normal", "font-size:6.4pt;text-align:center;")}</td>
+                <td style="${tdN}font-weight:bold;background:${isDd1 ? "#fef3c7" : "#f8fafc"};">${p0("DD grade I", "font-size:6.4pt;text-align:center;")}</td>
+                <td style="${tdN}font-weight:bold;background:${isDd2 ? "#fed7aa" : "#f8fafc"};">${p0("DD grade II", "font-size:6.4pt;text-align:center;")}</td>
+                <td style="${tdN}font-weight:bold;background:${isDd3 ? "#fecaca" : "#f8fafc"};">${p0("DD grade III", "font-size:6.4pt;text-align:center;")}</td>
+              </tr>
+              <tr style="height:11pt;">
+                <td style="${tdV}">${p0(isDdNorm ? "&#10003;" : "&nbsp;", "font-size:7pt;text-align:center;")}</td>
+                <td style="${tdV}">${p0(isDd1 ? "&#10003;" : "&nbsp;", "font-size:7pt;text-align:center;")}</td>
+                <td style="${tdV}">${p0(isDd2 ? "&#10003;" : "&nbsp;", "font-size:7pt;text-align:center;")}</td>
+                <td style="${tdV}">${p0(isDd3 ? "&#10003;" : "&nbsp;", "font-size:7pt;text-align:center;")}</td>
+              </tr>
+            </table>
 
-                      <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;border:1.5pt solid #1f3864;margin-bottom:6pt;">
-                        <tr><th style="${thS}width:46%;">Parameter</th><th style="${thS}width:22%;">Measured value</th><th style="${thS}width:32%;">Normal value</th></tr>
-                        <tr><td colspan="3" style="${secNavy}">AORTA &amp; AORTIC ROOT</td></tr>
-                        <tr><td style="${tdL}">Annulus (cm)</td><td style="${tdV}">${escapeHtml(e.aoAnnulus)}</td><td style="${tdN}">&le; 3.2(M) &le; 2.9(F)</td></tr>
-                        <tr><td style="${tdL}">Sinuses of Valsalva (cm)</td><td style="${tdV}">${escapeHtml(m.ao)}</td><td style="${tdN}">&le; 4.0(M) &le; 3.6(F)</td></tr>
-                        <tr><td style="${tdL}">Sinotubular junction (cm)</td><td style="${tdV}">${escapeHtml(e.aoStj)}</td><td style="${tdN}">&le; 3.6(M) &le; 3.2(F)</td></tr>
-                        <tr><td style="${tdL}">Proximal ascending aorta (cm)</td><td style="${tdV}">${escapeHtml(e.aoAsc)}</td><td style="${tdN}">&le; 3.8(M) &le; 3.5(F)</td></tr>
-                      </table>
+            <!-- 2. Valves Table -->
+            <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;border:1pt solid #1f3864;margin-bottom:5pt;">
+              <tr style="background:#f2f2f2;">
+                <th style="${thS}width:10%;">${p0("Valve", "font-size:7pt;text-align:center;")}</th>
+                <th style="${thS}width:13%;">${p0("Annulus<br/><span style='font-size:5.8pt;font-weight:normal;'>Norm, Dil, Calc</span>", "font-size:7pt;text-align:center;")}</th>
+                <th style="${thS}width:11%;">${p0("Stenosis<br/><span style='font-size:5.8pt;font-weight:normal;'>No, Mild, Mod, Sev</span>", "font-size:7pt;text-align:center;")}</th>
+                <th style="${thS}width:12%;">${p0("Velocity<br/><span style='font-size:5.8pt;font-weight:normal;'>Vmax (m/s)</span>", "font-size:7pt;text-align:center;")}</th>
+                <th style="${thS}width:18%;">${p0("Area / Gradient", "font-size:7pt;text-align:center;")}</th>
+                <th style="${thS}width:12%;">${p0("Regurgitation<br/><span style='font-size:5.8pt;font-weight:normal;'>0, 1+, 2+, 3+, 4+</span>", "font-size:7pt;text-align:center;")}</th>
+                <th style="${thS}width:24%;">${p0("Leaflet<br/><span style='font-size:5.8pt;font-weight:normal;'>Norm, Calc, Veg, Bicuspid</span>", "font-size:7pt;text-align:center;")}</th>
+              </tr>
+              <tr>
+                <td style="${secRed}">${p0("Aortic", "font-size:7pt;text-align:center;")}</td>
+                <td style="${tdV}">${p0(escapeHtml(e.aoAnnulus ? e.aoAnnulus + " cm" : "Normal"), "font-size:6.4pt;text-align:center;")}</td>
+                <td style="${tdV}">${p0(escapeHtml(sv.asGrade || "No"), "font-size:6.4pt;text-align:center;")}</td>
+                <td style="${tdV}">${p0(escapeHtml(d.av_pvs ? d.av_pvs + " m/s" : "—"), "font-size:6.4pt;text-align:center;")}</td>
+                <td style="${tdV}">${p0(escapeHtml([d.av_ava ? "AVA " + d.av_ava : "", d.av_pgmax ? "PGmax " + d.av_pgmax : "", d.av_pgmean ? "Mean " + d.av_pgmean : ""].filter(Boolean).join(" / ") || "—"), "font-size:6.4pt;text-align:center;")}</td>
+                <td style="${tdV}">${p0(escapeHtml(d.av_ar === "Yes" ? (d.av_ar_deg || "Mild") : "0"), "font-size:6.4pt;text-align:center;")}</td>
+                <td style="${tdN}">${p0(escapeHtml(mo.av_2d || "Normal"), "font-size:6.3pt;text-align:center;")}</td>
+              </tr>
+              <tr>
+                <td style="${secRed}">${p0("Mitral", "font-size:7pt;text-align:center;")}</td>
+                <td style="${tdV}">${p0(escapeHtml(e.mvAnnulus || "Normal"), "font-size:6.4pt;text-align:center;")}</td>
+                <td style="${tdV}">${p0(escapeHtml(sv.msGrade || "No"), "font-size:6.4pt;text-align:center;")}</td>
+                <td style="${tdV}">${p0(escapeHtml(d.mv_pvd ? d.mv_pvd + " m/s" : "—"), "font-size:6.4pt;text-align:center;")}</td>
+                <td style="${tdV}">${p0(escapeHtml([(d.mv_mva || m.mva) ? "MVA " + (d.mv_mva || m.mva) : "", d.mv_pgmax ? "PGmax " + d.mv_pgmax : "", d.mv_pgmean ? "Mean " + d.mv_pgmean : ""].filter(Boolean).join(" / ") || "—"), "font-size:6.4pt;text-align:center;")}</td>
+                <td style="${tdV}">${p0(escapeHtml(d.mv_mr === "Yes" ? (d.mv_mr_deg || "Mild") : "0"), "font-size:6.4pt;text-align:center;")}</td>
+                <td style="${tdN}">${p0(escapeHtml([mo.mv_thickness, mo.mv_calc, mo.mv_motion].filter(Boolean).join("; ") || "Normal"), "font-size:6.3pt;text-align:center;")}</td>
+              </tr>
+              <tr>
+                <td style="${secRed}">${p0("Tricuspid", "font-size:7pt;text-align:center;")}</td>
+                <td style="${tdV}">${p0(escapeHtml(e.tvAnnulus || "Normal"), "font-size:6.4pt;text-align:center;")}</td>
+                <td style="${tdV}">${p0(escapeHtml(sv.tsGrade || "No"), "font-size:6.4pt;text-align:center;")}</td>
+                <td style="${tdV}">${p0(escapeHtml(d.tv_pvd ? d.tv_pvd + " m/s" : "—"), "font-size:6.4pt;text-align:center;")}</td>
+                <td style="${tdV}">${p0(escapeHtml([d.tv_tva ? "TVA " + d.tv_tva : "", d.tv_pgmax ? "PGmax " + d.tv_pgmax : "", d.tv_pgmean ? "Mean " + d.tv_pgmean : ""].filter(Boolean).join(" / ") || "—"), "font-size:6.4pt;text-align:center;")}</td>
+                <td style="${tdV}">${p0(escapeHtml(d.tv_tr === "Yes" ? (d.tv_tr_deg || "Trace") : "0"), "font-size:6.4pt;text-align:center;")}</td>
+                <td style="${tdN}">${p0(escapeHtml(mo.tv || "Normal"), "font-size:6.3pt;text-align:center;")}</td>
+              </tr>
+              <tr>
+                <td style="${secRed}">${p0("Pulmonary", "font-size:7pt;text-align:center;")}</td>
+                <td style="${tdV}">${p0(escapeHtml(e.pvAnnulus || "Normal"), "font-size:6.4pt;text-align:center;")}</td>
+                <td style="${tdV}">${p0(escapeHtml(sv.psGrade || "No"), "font-size:6.4pt;text-align:center;")}</td>
+                <td style="${tdV}">${p0(escapeHtml(d.pv_pvs ? d.pv_pvs + " m/s" : "—"), "font-size:6.4pt;text-align:center;")}</td>
+                <td style="${tdV}">${p0(escapeHtml([d.pv_pva ? "PVA " + d.pv_pva : "", d.pv_pgmax ? "PGmax " + d.pv_pgmax : "", d.pv_pgmean ? "Mean " + d.pv_pgmean : ""].filter(Boolean).join(" / ") || "—"), "font-size:6.4pt;text-align:center;")}</td>
+                <td style="${tdV}">${p0(escapeHtml(d.pv_pr === "Yes" ? (d.pv_pr_deg || "Mild") : "0"), "font-size:6.4pt;text-align:center;")}</td>
+                <td style="${tdN}">${p0(escapeHtml(mo.pv || "Normal"), "font-size:6.3pt;text-align:center;")}</td>
+              </tr>
+            </table>
 
-                      <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;border:1.5pt solid #1f3864;">
-                        <tr><th style="${thS}width:46%;">Parameter</th><th style="${thS}width:22%;">Measured value</th><th style="${thS}width:32%;">Normal value</th></tr>
-                        <tr><td colspan="3" style="${secNavy}">RIGHT ATRIUM, IVC &amp; Tricuspid Regurgitation <i>(if any)</i></td></tr>
-                        <tr><td style="${tdL}">RAVi (ml/m²)</td><td style="${tdV}">${escapeHtml(e.ravi)}</td><td style="${tdN}">&lt; 30(M) &lt; 28(F)</td></tr>
-                        <tr><td style="${tdL}">IVC diameter (mm)</td><td style="${tdV}">${escapeHtml(cmToMmStr(e.ivcExp))}</td><td style="${tdN}">&lt; 21</td></tr>
-                        <tr><td style="${tdL}">IVC collapsibility (%)</td><td style="${tdV}">${escapeHtml(e.ivcCollap || mo.ivc)}</td><td style="${tdN}">&gt; 50</td></tr>
-                        <tr><td style="${tdL}">TR jet velocity (m/s)</td><td style="${tdV}">${escapeHtml(e.trVmax)}</td><td style="${tdN}">&lt; 2.8</td></tr>
-                        <tr><td style="${tdL}">Estimated PASP (mmHg)</td><td style="${tdV}">${escapeHtml(d.pv_rvsp)}</td><td style="${tdN}">&lt; 31</td></tr>
-                      </table>
-                    </td>
-                  </tr>
-                </table>
+            <!-- 3. Pericardium & Pleural Effusion -->
+            <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;border:1pt solid #1f3864;margin-bottom:5pt;">
+              <tr style="background:#f2f2f2;">
+                <td rowspan="2" style="${secRed}width:24%;background:#f2f2f2;">${p0("Pericardium", "font-size:7pt;text-align:center;")}</td>
+                <td style="${thS}">${p0("Normal / Abnormal", "font-size:7pt;text-align:center;")}</td>
+                <td style="${thS}">${p0("Effusion", "font-size:7pt;text-align:center;")}</td>
+                <td style="${thS}">${p0("Tamponade", "font-size:7pt;text-align:center;")}</td>
+                <td style="${thS}">${p0("Constriction", "font-size:7pt;text-align:center;")}</td>
+              </tr>
+              <tr>
+                <td style="${tdV}">${p0(hasEff ? "Abnormal" : "Normal", "font-size:6.4pt;text-align:center;")}</td>
+                <td style="${tdV}">${p0(escapeHtml(mo.pericardium || "No"), "font-size:6.4pt;text-align:center;")}</td>
+                <td style="${tdV}">${p0(escapeHtml(e.tamponade || "No"), "font-size:6.4pt;text-align:center;")}</td>
+                <td style="${tdV}">${p0(escapeHtml(e.constriction || "No"), "font-size:6.4pt;text-align:center;")}</td>
+              </tr>
+              <tr>
+                <td style="${secRed}background:#f2f2f2;">${p0("Pleural Effusion", "font-size:7pt;text-align:center;")}</td>
+                <td colspan="4" style="${tdN}text-align:left;padding-left:6pt;">${p0(`${chk(pleu === "absent")} Absent &nbsp;&nbsp; ${chk(pleu !== "absent")} Present &nbsp;&nbsp;&nbsp; ${chk(pleu === "left")} Left &nbsp;&nbsp; ${chk(pleu === "right")} Right &nbsp;&nbsp; ${chk(pleu === "both")} Both`, "font-size:6.4pt;")}</td>
+              </tr>
+            </table>
+
+            <!-- 4. Interatrial & Interventricular Septum -->
+            <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;border:1pt solid #1f3864;margin-bottom:5pt;">
+              <tr style="background:#f2f2f2;">
+                <th style="${thS}width:24%;">${p0("&nbsp;", "font-size:7pt;")}</th>
+                <th style="${thS}width:44%;">${p0("Morphology <span style='font-size:6pt;font-weight:normal;'>(Norm, Aneurysm, PFO, ASD)</span>", "font-size:7pt;text-align:center;")}</th>
+                <th style="${thS}width:32%;">${p0("Shunt <span style='font-size:6pt;font-weight:normal;'>(No, R&gt;L, L&gt;R, Bidir)</span>", "font-size:7pt;text-align:center;")}</th>
+              </tr>
+              <tr><td style="${secRed}">${p0("Interatrial Septum", "font-size:7pt;text-align:center;")}</td><td style="${tdV}">${p0(escapeHtml(mo.ias || "Intact"), "font-size:6.4pt;text-align:center;")}</td><td style="${tdV}">${p0(escapeHtml(e.iasShunt || "No"), "font-size:6.4pt;text-align:center;")}</td></tr>
+              <tr><td style="${secRed}">${p0("Interventricular Septum", "font-size:7pt;text-align:center;")}</td><td style="${tdV}">${p0(escapeHtml(mo.ivs || "Intact"), "font-size:6.4pt;text-align:center;")}</td><td style="${tdV}">${p0(escapeHtml(e.ivsShunt || "No"), "font-size:6.4pt;text-align:center;")}</td></tr>
+            </table>
+
+            <!-- 5. Interpretive Summary & Final Remarks -->
+            ${p0("Interpretive Summary:", `${fn}font-size:8.8pt;font-weight:bold;color:#1f4e79;margin-top:3pt;margin-bottom:2pt;`)}
+            <table width="100%" cellspacing="0" cellpadding="4" style="border:0.75pt solid #cbd5e1;background:#fafcff;margin-bottom:5pt;">
+              <tr><td style="${fn}padding:4pt;">
+                ${titleLine ? p0(escapeHtml(titleLine), "font-weight:bold;font-size:8.4pt;color:#1f3864;text-decoration:underline;margin-bottom:2pt;") : ""}
+                ${conc.length ? conc.map(c => p0(`&bull; ${escapeHtml(c)}`, "font-size:8.2pt;line-height:120%;margin-left:8pt;margin-bottom:1.5pt;")).join("") : p0("&nbsp;")}
               </td></tr>
             </table>
 
-            <!-- PAGE B (Fig. 1B) -->
-            <br clear="all" style="page-break-before:always;" />
-            <table width="100%" cellspacing="0" cellpadding="8" style="border:1.5pt solid #1f3864;border-collapse:collapse;">
-              <tr><td>
-                <!-- 1. Diastolic Function & Filling Pressures -->
-                <table width="100%" cellspacing="0" cellpadding="2" style="border-collapse:collapse;border:1.5pt solid #1f3864;margin-bottom:8pt;">
-                  <tr><th colspan="5" style="background:#f2f2f2;color:#c00000;font-weight:bold;font-size:9pt;padding:3pt;border:1pt solid #1f3864;text-align:center;">Diastolic Function &amp; Filling Pressures</th></tr>
-                  <tr><td style="${tdL}width:30%;text-align:center;">Trans-mitral E velocity</td><td colspan="3" style="${tdV}">${escapeHtml(e.eVel)}</td><td style="${tdN}width:24%;">50&ndash;90 cm/s</td></tr>
-                  <tr><td style="${tdL}text-align:center;">Trans-mitral A velocity</td><td colspan="3" style="${tdV}">${escapeHtml(e.aVel)}</td><td style="${tdN}">45&ndash;88 cm/s</td></tr>
-                  <tr><td style="${tdL}text-align:center;">E/A ratio</td><td colspan="3" style="${tdV}">${escapeHtml(d.mv_ea)}</td><td style="${tdN}">(&gt; 0.8 &ndash; &lt; 2.0)</td></tr>
-                  <tr><td style="${tdL}text-align:center;">e' velocity (septal)</td><td colspan="3" style="${tdV}">${escapeHtml(e.ePrimeSep)}</td><td style="${tdN}">(&gt; 7 cm/s)</td></tr>
-                  <tr><td style="${tdL}text-align:center;">e' velocity (Lateral)</td><td colspan="3" style="${tdV}">${escapeHtml(e.ePrimeLat)}</td><td style="${tdN}">(&gt; 10 cm/s)</td></tr>
-                  <tr><td style="${tdL}text-align:center;">E/e' (average) ratio</td><td colspan="3" style="${tdV}">${escapeHtml(e.eOverE)}</td><td style="${tdN}">&lt; 14</td></tr>
-                  <tr><td style="${tdL}text-align:center;">LA diameter (cm)</td><td colspan="3" style="${tdV}">${escapeHtml(m.la)}</td><td style="${tdN}">1.9 &ndash; 4.0 cm</td></tr>
-                  <tr><td style="${tdL}text-align:center;">LAVi (ml/m²)</td><td colspan="3" style="${tdV}">${escapeHtml(e.lavi)}</td><td style="${tdN}">&le; 34 ml/m²</td></tr>
-                  <tr>
-                    <td rowspan="2" style="${tdL}text-align:center;">Estimated LAP</td>
-                    <td style="${tdN}font-weight:bold;background:${isDdNorm ? "#dcfce7" : "#f8fafc"};">Normal</td>
-                    <td style="${tdN}font-weight:bold;background:${isDd1 ? "#fef3c7" : "#f8fafc"};">DD grade I</td>
-                    <td style="${tdN}font-weight:bold;background:${isDd2 ? "#fed7aa" : "#f8fafc"};">DD grade II</td>
-                    <td style="${tdN}font-weight:bold;background:${isDd3 ? "#fecaca" : "#f8fafc"};">DD grade III</td>
-                  </tr>
-                  <tr>
-                    <td style="${tdV}">${isDdNorm ? "&#10003;" : ""}</td>
-                    <td style="${tdV}">${isDd1 ? "&#10003;" : ""}</td>
-                    <td style="${tdV}">${isDd2 ? "&#10003;" : ""}</td>
-                    <td style="${tdV}">${isDd3 ? "&#10003;" : ""}</td>
-                  </tr>
-                </table>
+            ${p0("Final Remarks:", `${fn}font-size:8.8pt;font-weight:bold;color:#1f4e79;margin-top:2pt;margin-bottom:2pt;`)}
+            <p style="${fn}border-bottom:0.75pt dashed #64748b;padding:2pt 4pt;font-size:8.3pt;font-weight:bold;font-style:italic;margin-top:0pt;margin-bottom:6pt;line-height:115%;">
+              ${escapeHtml(summaryLine || "").replace(/\n/g, "<br/>") || "&nbsp;"}
+            </p>
 
-                <!-- 2. Valves Table -->
-                <table width="100%" cellspacing="0" cellpadding="2" style="border-collapse:collapse;border:1.5pt solid #1f3864;margin-bottom:8pt;">
-                  <tr style="background:#f2f2f2;">
-                    <th style="${thS}width:10%;">Valve</th>
-                    <th style="${thS}width:13%;">Annulus<br/><span style="font-size:6pt;font-weight:normal;">Normal, Dilated, Calc, Mech-Biopros</span></th>
-                    <th style="${thS}width:12%;">Stenosis<br/><span style="font-size:6pt;font-weight:normal;">No, Mild, Mod, Sev</span></th>
-                    <th style="${thS}width:12%;">Flow Velocity<br/><span style="font-size:6pt;font-weight:normal;">Vmax (m/s)</span></th>
-                    <th style="${thS}width:18%;">Area / Gradient</th>
-                    <th style="${thS}width:12%;">Regurgitation<br/><span style="font-size:6pt;font-weight:normal;">0, 1+, 2+, 3+, 4+</span></th>
-                    <th style="${thS}width:23%;">Leaflet<br/><span style="font-size:6pt;font-weight:normal;">Normal, Calc, Veg, Perf, Bicuspid, Thickened</span></th>
-                  </tr>
-                  <tr>
-                    <td style="${secRed}">Aortic</td>
-                    <td style="${tdV}">${escapeHtml(e.aoAnnulus ? e.aoAnnulus + " cm" : "Normal")}</td>
-                    <td style="${tdV}">${escapeHtml(sv.asGrade || "No")}</td>
-                    <td style="${tdV}">${escapeHtml(d.av_pvs ? d.av_pvs + " m/s" : "—")}</td>
-                    <td style="${tdV}">${escapeHtml([d.av_ava ? "AVA " + d.av_ava : "", d.av_pgmax ? "PGmax " + d.av_pgmax : "", d.av_pgmean ? "Mean " + d.av_pgmean : ""].filter(Boolean).join(" / ") || "—")}</td>
-                    <td style="${tdV}">${escapeHtml(d.av_ar === "Yes" ? (d.av_ar_deg || "Mild") : "0")}</td>
-                    <td style="${tdN}">${escapeHtml(mo.av_2d || "Normal")}</td>
-                  </tr>
-                  <tr>
-                    <td style="${secRed}">Mitral</td>
-                    <td style="${tdV}">${escapeHtml(e.mvAnnulus || "Normal")}</td>
-                    <td style="${tdV}">${escapeHtml(sv.msGrade || "No")}</td>
-                    <td style="${tdV}">${escapeHtml(d.mv_pvd ? d.mv_pvd + " m/s" : "—")}</td>
-                    <td style="${tdV}">${escapeHtml([(d.mv_mva || m.mva) ? "MVA " + (d.mv_mva || m.mva) : "", d.mv_pgmax ? "PGmax " + d.mv_pgmax : "", d.mv_pgmean ? "Mean " + d.mv_pgmean : ""].filter(Boolean).join(" / ") || "—")}</td>
-                    <td style="${tdV}">${escapeHtml(d.mv_mr === "Yes" ? (d.mv_mr_deg || "Mild") : "0")}</td>
-                    <td style="${tdN}">${escapeHtml([mo.mv_thickness, mo.mv_calc, mo.mv_motion].filter(Boolean).join("; ") || "Normal")}</td>
-                  </tr>
-                  <tr>
-                    <td style="${secRed}">Tricuspid</td>
-                    <td style="${tdV}">${escapeHtml(e.tvAnnulus || "Normal")}</td>
-                    <td style="${tdV}">${escapeHtml(sv.tsGrade || "No")}</td>
-                    <td style="${tdV}">${escapeHtml(d.tv_pvd ? d.tv_pvd + " m/s" : "—")}</td>
-                    <td style="${tdV}">${escapeHtml([d.tv_tva ? "TVA " + d.tv_tva : "", d.tv_pgmax ? "PGmax " + d.tv_pgmax : "", d.tv_pgmean ? "Mean " + d.tv_pgmean : ""].filter(Boolean).join(" / ") || "—")}</td>
-                    <td style="${tdV}">${escapeHtml(d.tv_tr === "Yes" ? (d.tv_tr_deg || "Trace") : "0")}</td>
-                    <td style="${tdN}">${escapeHtml(mo.tv || "Normal")}</td>
-                  </tr>
-                  <tr>
-                    <td style="${secRed}">Pulmonary</td>
-                    <td style="${tdV}">${escapeHtml(e.pvAnnulus || "Normal")}</td>
-                    <td style="${tdV}">${escapeHtml(sv.psGrade || "No")}</td>
-                    <td style="${tdV}">${escapeHtml(d.pv_pvs ? d.pv_pvs + " m/s" : "—")}</td>
-                    <td style="${tdV}">${escapeHtml([d.pv_pva ? "PVA " + d.pv_pva : "", d.pv_pgmax ? "PGmax " + d.pv_pgmax : "", d.pv_pgmean ? "Mean " + d.pv_pgmean : ""].filter(Boolean).join(" / ") || "—")}</td>
-                    <td style="${tdV}">${escapeHtml(d.pv_pr === "Yes" ? (d.pv_pr_deg || "Mild") : "0")}</td>
-                    <td style="${tdN}">${escapeHtml(mo.pv || "Normal")}</td>
-                  </tr>
-                </table>
-
-                <!-- 3. Pericardium & Pleural Effusion -->
-                <table width="100%" cellspacing="0" cellpadding="2" style="border-collapse:collapse;border:1.5pt solid #1f3864;margin-bottom:8pt;">
-                  <tr style="background:#f2f2f2;">
-                    <td rowspan="2" style="${secRed}width:24%;background:#f2f2f2;">Pericardium</td>
-                    <td style="${thS}">Normal / Abnormal</td>
-                    <td style="${thS}">Effusion</td>
-                    <td style="${thS}">Tamponade</td>
-                    <td style="${thS}">Constriction</td>
-                  </tr>
-                  <tr>
-                    <td style="${tdV}">${hasEff ? "Abnormal" : "Normal"}</td>
-                    <td style="${tdV}">${escapeHtml(mo.pericardium || "No")}</td>
-                    <td style="${tdV}">${escapeHtml(e.tamponade || "No")}</td>
-                    <td style="${tdV}">${escapeHtml(e.constriction || "No")}</td>
-                  </tr>
-                  <tr>
-                    <td style="${secRed}background:#f2f2f2;">Pleural Effusion</td>
-                    <td colspan="4" style="${tdN}text-align:left;padding-left:8pt;">
-                      ${chk(pleu === "absent")} Absent &nbsp;&nbsp;&nbsp; ${chk(pleu !== "absent")} Present &nbsp;&nbsp;&nbsp;&nbsp;
-                      ${chk(pleu === "left")} Left &nbsp;&nbsp;&nbsp; ${chk(pleu === "right")} Right &nbsp;&nbsp;&nbsp; ${chk(pleu === "both")} Both
-                    </td>
-                  </tr>
-                </table>
-
-                <!-- 4. Interatrial & Interventricular Septum -->
-                <table width="100%" cellspacing="0" cellpadding="2" style="border-collapse:collapse;border:1.5pt solid #1f3864;margin-bottom:8pt;">
-                  <tr style="background:#f2f2f2;">
-                    <th style="${thS}width:24%;"></th>
-                    <th style="${thS}width:44%;">Morphology<br/><span style="font-size:6.5pt;font-weight:normal;">Normal, Aneurysm, Lipomatous, PFO, ASD (Secundum, Sinus Venosus, AV canal)</span></th>
-                    <th style="${thS}width:32%;">Shunt<br/><span style="font-size:6.5pt;font-weight:normal;">No, Right &gt; left, Left &gt; right, Bidirectional</span></th>
-                  </tr>
-                  <tr><td style="${secRed}">Interatrial Septum</td><td style="${tdV}">${escapeHtml(mo.ias || "Intact")}</td><td style="${tdV}">${escapeHtml(e.iasShunt || "No")}</td></tr>
-                  <tr><td style="${secRed}">Interventricular Septum</td><td style="${tdV}">${escapeHtml(mo.ivs || "Intact")}</td><td style="${tdV}">${escapeHtml(e.ivsShunt || "No")}</td></tr>
-                </table>
-
-                <!-- 5. Interpretive Summary & Final Remarks -->
-                <p style="font-size:10pt;font-weight:bold;color:#1f4e79;margin:4pt 0 3pt 0;">Interpretive Summary:</p>
-                <table width="100%" cellspacing="0" cellpadding="6" style="border:1pt solid #cbd5e1;background:#fafcff;margin-bottom:8pt;">
-                  <tr><td>
-                    ${titleLine ? `<p style="font-weight:bold;font-size:9.5pt;color:#1f3864;text-decoration:underline;margin:0 0 3pt 0;">${escapeHtml(titleLine)}</p>` : ""}
-                    <ul style="margin:0 0 2pt 16pt;font-size:9pt;line-height:1.45;">
-                      ${conc.length ? conc.map(c => `<li style="margin-bottom:2pt;">${escapeHtml(c)}</li>`).join("") : "<li>&nbsp;</li>"}
-                    </ul>
-                  </td></tr>
-                </table>
-
-                <p style="font-size:10pt;font-weight:bold;color:#1f4e79;margin:4pt 0 3pt 0;">Final Remarks:</p>
-                <p style="border-bottom:1pt dashed #64748b;padding:3pt 4pt;font-size:9.5pt;font-weight:bold;font-style:italic;margin:0 0 12pt 0;">
-                  ${escapeHtml(summaryLine || "").replace(/\n/g, "<br/>") || "&nbsp;"}
-                </p>
-
-                <!-- 6. Operator Signature & Custom Footer -->
-                <table width="100%" cellspacing="0" cellpadding="2" style="margin-top:10pt;">
-                  <tr>
-                    <td width="62%" valign="bottom" style="font-size:8pt;color:#334155;">${escapeHtml(e.brandFooter || "")}</td>
-                    <td width="38%" align="right" valign="bottom" style="font-size:9.5pt;font-weight:bold;color:#1f4e79;line-height:1.5;">
-                      Operator Signature: <span style="color:#0f172a;">${escapeHtml(p.physician || "Reporting Cardiologist")}</span><br/>
-                      Date &nbsp; ${escapeHtml(p.day || "__")} / ${escapeHtml(p.month || "__")} / ${escapeHtml(p.year || "____")}
-                    </td>
-                  </tr>
-                </table>
-              </td></tr>
+            <!-- 6. Operator Signature & Custom Footer -->
+            <table width="100%" cellspacing="0" cellpadding="1" style="margin-top:4pt;">
+              <tr>
+                <td width="62%" valign="bottom" style="${fn}font-size:7.5pt;color:#334155;">${p0(escapeHtml(e.brandFooter || ""), "font-size:7.5pt;")}</td>
+                <td width="38%" align="right" valign="bottom" style="${fn}font-size:8.5pt;font-weight:bold;color:#1f4e79;">
+                  ${p0(`Operator Signature: <span style="color:#0f172a;">${escapeHtml(p.physician || "Reporting Cardiologist")}</span><br/>Date &nbsp; ${escapeHtml(p.day || "__")} / ${escapeHtml(p.month || "__")} / ${escapeHtml(p.year || "____")}`, "font-size:8.5pt;text-align:right;line-height:130%;")}
+                </td>
+              </tr>
             </table>
           </div>`;
       }
@@ -3814,8 +3825,13 @@
         <head><meta charset="utf-8" /><title>Echocardiography Report</title>
         <!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom><w:DoNotOptimizeForBrowser/></w:WordDocument></xml><![endif]-->
         <style>
-          @page Section1 { size: 21.0cm 29.7cm; margin: 1.0cm 1.2cm 1.0cm 1.2cm; mso-header-margin: 0.5cm; mso-footer-margin: 0.5cm; }
+          @page { size: 21.0cm 29.7cm; margin: 0.5cm 0.8cm 0.5cm 0.8cm; }
+          @page Section1 { size: 21.0cm 29.7cm; margin: 0.5cm 0.8cm 0.5cm 0.8cm; mso-header-margin: 0.3cm; mso-footer-margin: 0.3cm; }
           div.Section1 { page: Section1; }
+          body { margin: 0; padding: 0; }
+          p { margin-top: 0pt; margin-bottom: 0pt; mso-margin-top-alt: 0pt; mso-margin-bottom-alt: 0pt; line-height: 112%; }
+          table { border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+          td, th { margin-top: 0pt; margin-bottom: 0pt; mso-para-margin: 0in; mso-margin-top-alt: 0pt; mso-margin-bottom-alt: 0pt; }
         </style></head>
         <body><div class="Section1">${bodyHtml}</div></body></html>`;
       return new Blob(["\ufeff", fullWordHtml], { type: "application/msword" });
@@ -3877,8 +3893,19 @@
     }
 
     async function exportToWordDoc() {
-      const blob = await buildExactWordBlob();
-      await saveBlobToEchoFolder(blob, "doc");
+      try {
+        showToast("Generating Word document (.doc)...");
+        const blob = await buildExactWordBlob();
+        if (!blob || !blob.size) {
+          showToast("Word document generation failed (empty output).", "error");
+          return false;
+        }
+        return await saveBlobToEchoFolder(blob, "doc");
+      } catch (err) {
+        console.error("exportToWordDoc error:", err);
+        showToast("Word export error: " + (err && err.message ? err.message : "unknown"), "error");
+        return false;
+      }
     }
 
     async function exportToPdfDoc() {
@@ -3926,7 +3953,7 @@
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob), a = document.createElement("a");
       a.href = url; a.download = `EchoReport_Backup_${new Date().toISOString().slice(0,10)}.json`;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      document.body.appendChild(a); a.click(); setTimeout(() => { try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch(e){} }, 15000);
       showToast("JSON backup exported.");
     }
 
