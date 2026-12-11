@@ -40,6 +40,14 @@ call npm install --no-audit --no-fund
 if not exist "android" call npx cap add android
 call npx cap sync android
 
+echo [INFO] Applying launcher icons and persistent signing keystore...
+call node configure-android.js
+if errorlevel 1 (
+  echo [ERROR] configure-android.js failed.
+  pause
+  exit /b 1
+)
+
 REM 3. Write android\local.properties with escaped Windows path
 set "SDK_ESC=!FOUND_SDK:\=\\!"
 set "SDK_ESC=!SDK_ESC::=\:!"

@@ -4,17 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EchoReport Studio — White-Label Public Edition — Hospital, Private Clinic & Unified EgSC</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cairo:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="lib/tailwind-play.js"></script>
+  <script src="lib/lucide.min.js"></script>
+  <script src="lib/html2canvas.min.js"></script>
+  <script src="lib/jspdf.umd.min.js"></script>
   <style>
     :root {
-      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-      --font-ar: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+      --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+      --font-ar: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
     }
     body {
       font-family: var(--font-sans);
@@ -118,6 +115,7 @@
     /* Print Media Styles */
     @media print {
       @page { size: A4 portrait; margin: 8mm; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
       html, body { direction: ltr !important; background: #ffffff !important; margin: 0 !important; padding: 0 !important; }
       .no-print { display: none !important; }
       #print-only-container { display: block !important; }
@@ -930,8 +928,12 @@
           <label class="inline-flex items-center gap-1.5 bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg cursor-pointer transition">
             <i data-lucide="upload" class="w-4 h-4"></i>
             <span data-i18n="importJson">Import JSON</span>
-            <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+            <input id="input-import-json" type="file" accept=".json,application/json,text/plain,*/*" class="hidden" />
           </label>
+          <button id="btn-json-modal" type="button" class="inline-flex items-center gap-1.5 bg-slate-700 hover:bg-slate-600 text-teal-300 border border-slate-600 text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg transition">
+            <i data-lucide="clipboard-copy" class="w-4 h-4"></i>
+            <span>Copy / Paste JSON</span>
+          </button>
         </div>
       </div>
 
@@ -1054,9 +1056,9 @@
   </div>
 
   <!-- TOAST -->
-  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2">
-    <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-400"></i>
-    <span id="toast-text"></span>
+  <div id="toast" class="no-print fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-md z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-medium px-3.5 py-2.5 rounded-xl shadow-lg border border-slate-700 flex items-start gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-400 shrink-0 mt-0.5"></i>
+    <span id="toast-text" class="min-w-0 flex-1 break-words [overflow-wrap:anywhere] leading-snug"></span>
   </div>
 
   <script>
@@ -2024,7 +2026,7 @@
       document.getElementById("toast-text").textContent = msg;
       el.classList.remove("hidden");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 3800);
     }
 
     function openConfirm(title, message, onOk) {
@@ -3369,7 +3371,7 @@
             </table>
 
             <!-- 1. Sequential Segmental Analysis -->
-            <div style="font-size:11px;font-weight:800;color:#ffffff;background:#1f3864;padding:3px 8px;letter-spacing:0.3px;">1. SEQUENTIAL SEGMENTAL ANALYSIS</div>
+            <div style="font-size:11px;font-weight:800;color:#0f3557;background:#e6eff7;padding:3px 8px;letter-spacing:0.3px;border:1px solid #0f3557;border-left:4px solid #0f3557;">1. SEQUENTIAL SEGMENTAL ANALYSIS</div>
             <table style="width:100%;border-collapse:collapse;font-size:10.3px;margin-bottom:8px;">
               <tr>
                 <td style="width:33%;padding:3px 6px;border:1px solid #cbd5e1;"><strong>Situs:</strong> ${escapeHtml(ped.situs || "Situs Solitus, Levocardia")}</td>
@@ -3387,7 +3389,7 @@
             </table>
 
             <!-- 2. Quantitative Measurements & Detroit Z-Scores -->
-            <div style="font-size:11px;font-weight:800;color:#ffffff;background:${accent};padding:3px 8px;letter-spacing:0.3px;display:flex;justify-content:space-between;">
+            <div style="font-size:11px;font-weight:800;color:#0f3557;background:#e6f3f8;padding:3px 8px;letter-spacing:0.3px;border:1px solid #0f3557;border-left:4px solid ${accent};display:flex;justify-content:space-between;">
               <span>2. QUANTITATIVE M-MODE, 2D &amp; GREAT VESSEL DIMENSIONS (mm)</span>
               <span style="font-weight:600;font-size:9.5px;">Detroit Z-Scores (Pettersen et al., JASE 2008)</span>
             </div>
@@ -3422,7 +3424,7 @@
           <div class="report-content">
             ${hdr}
             <!-- 3. Intracardiac & Great-Vessel Shunts -->
-            <div style="font-size:11px;font-weight:800;color:#ffffff;background:#1f3864;padding:3.5px 8px;letter-spacing:0.3px;">3. INTRACARDIAC &amp; GREAT-VESSEL SHUNTS</div>
+            <div style="font-size:11px;font-weight:800;color:#0f3557;background:#e6eff7;padding:3.5px 8px;letter-spacing:0.3px;border:1px solid #0f3557;border-left:4px solid #0f3557;">3. INTRACARDIAC &amp; GREAT-VESSEL SHUNTS</div>
             <table style="width:100%;border-collapse:collapse;font-size:10.6px;margin-bottom:10px;">
               <thead>
                 <tr style="background:#e2e8f0;color:#0f172a;">
@@ -3459,7 +3461,7 @@
             </table>
 
             <!-- 4. Valves, Outflow Tracts & Hemodynamics -->
-            <div style="font-size:11px;font-weight:800;color:#ffffff;background:${accent};padding:3.5px 8px;letter-spacing:0.3px;">4. VALVES, OUTFLOW TRACTS, FUNCTION &amp; PERICARDIUM</div>
+            <div style="font-size:11px;font-weight:800;color:#0f3557;background:#e6f3f8;padding:3.5px 8px;letter-spacing:0.3px;border:1px solid #0f3557;border-left:4px solid ${accent};">4. VALVES, OUTFLOW TRACTS, FUNCTION &amp; PERICARDIUM</div>
             <table style="width:100%;border-collapse:collapse;font-size:10.6px;margin-bottom:12px;">
               <tr><td style="width:28%;padding:4.5px 7px;border:1px solid #cbd5e1;font-weight:700;background:#f8fafc;">Mitral Valve</td><td style="padding:4.5px 7px;border:1px solid #cbd5e1;">${escapeHtml(ped.mvSummary || "Normal leaflets; no MR; no MS")}</td></tr>
               <tr><td style="padding:4.5px 7px;border:1px solid #cbd5e1;font-weight:700;background:#f8fafc;">Tricuspid Valve &amp; RVSP</td><td style="padding:4.5px 7px;border:1px solid #cbd5e1;">${escapeHtml(ped.tvSummary || "Normal; trivial TR; normal estimated RVSP")}</td></tr>
@@ -3599,7 +3601,7 @@
             </table>
 
             <!-- 1. Procedural Safety, Sedation & Probe Log -->
-            <div style="font-size:11px;font-weight:800;color:#ffffff;background:#1f3864;padding:3.5px 8px;letter-spacing:0.3px;">1. PROCEDURAL SAFETY, SEDATION &amp; PROBE DOCUMENTATION (ASE 2025)</div>
+            <div style="font-size:11px;font-weight:800;color:#0f3557;background:#e6eff7;padding:3.5px 8px;letter-spacing:0.3px;border:1px solid #0f3557;border-left:4px solid #0f3557;">1. PROCEDURAL SAFETY, SEDATION &amp; PROBE DOCUMENTATION (ASE 2025)</div>
             <table style="width:100%;border-collapse:collapse;font-size:10.4px;margin-bottom:10px;">
               <tr>
                 <td style="width:34%;padding:4px 6px;border:1px solid #cbd5e1;"><strong>Fasting / NPO:</strong> ${escapeHtml(t.fasting || "—")}</td>
@@ -3626,7 +3628,7 @@
             </table>
 
             <!-- 2. Left Atrium, LAA & Embolic Source -->
-            <div style="font-size:11px;font-weight:800;color:#ffffff;background:${accent};padding:3.5px 8px;letter-spacing:0.3px;">2. LEFT ATRIUM, LEFT ATRIAL APPENDAGE (LAA) &amp; PULMONARY VEINS</div>
+            <div style="font-size:11px;font-weight:800;color:#0f3557;background:#e6f3f8;padding:3.5px 8px;letter-spacing:0.3px;border:1px solid #0f3557;border-left:4px solid ${accent};">2. LEFT ATRIUM, LEFT ATRIAL APPENDAGE (LAA) &amp; PULMONARY VEINS</div>
             <table style="width:100%;border-collapse:collapse;font-size:10.6px;margin-bottom:10px;">
               <tr>
                 <td style="width:30%;padding:5px 7px;border:1px solid #cbd5e1;font-weight:700;background:#eef2ff;color:#1e1b4b;">LAA Thrombus (0°–135° / 3D)</td>
@@ -3651,7 +3653,7 @@
             </table>
 
             <!-- 3. Interatrial Septum & Agitated Saline Contrast -->
-            <div style="font-size:11px;font-weight:800;color:#ffffff;background:#1f3864;padding:3.5px 8px;letter-spacing:0.3px;">3. INTERATRIAL SEPTUM (IAS) &amp; AGITATED SALINE (BUBBLE) STUDY</div>
+            <div style="font-size:11px;font-weight:800;color:#0f3557;background:#e6eff7;padding:3.5px 8px;letter-spacing:0.3px;border:1px solid #0f3557;border-left:4px solid #0f3557;">3. INTERATRIAL SEPTUM (IAS) &amp; AGITATED SALINE (BUBBLE) STUDY</div>
             <table style="width:100%;border-collapse:collapse;font-size:10.6px;margin-bottom:8px;">
               <tr>
                 <td style="width:30%;padding:5px 7px;border:1px solid #cbd5e1;font-weight:700;background:#f8fafc;">IAS Morphology / ASA</td>
@@ -3682,7 +3684,7 @@
           <div class="report-content">
             ${hdr}
             <!-- 4. Valves, Prosthetics & Infective Endocarditis -->
-            <div style="font-size:11px;font-weight:800;color:#ffffff;background:${accent};padding:3.5px 8px;letter-spacing:0.3px;">4. VALVES (2D/3D), PROSTHETICS &amp; INFECTIVE ENDOCARDITIS CHECKLIST</div>
+            <div style="font-size:11px;font-weight:800;color:#0f3557;background:#e6f3f8;padding:3.5px 8px;letter-spacing:0.3px;border:1px solid #0f3557;border-left:4px solid ${accent};">4. VALVES (2D/3D), PROSTHETICS &amp; INFECTIVE ENDOCARDITIS CHECKLIST</div>
             <table style="width:100%;border-collapse:collapse;font-size:10.5px;margin-bottom:10px;">
               <tr><td style="width:28%;padding:4.5px 7px;border:1px solid #cbd5e1;font-weight:700;background:#f8fafc;">Mitral Valve (A1–A3/P1–P3)</td><td style="padding:4.5px 7px;border:1px solid #cbd5e1;">${escapeHtml(t.mvSummary || "—")}</td></tr>
               <tr><td style="padding:4.5px 7px;border:1px solid #cbd5e1;font-weight:700;background:#f8fafc;">Aortic Valve &amp; Root</td><td style="padding:4.5px 7px;border:1px solid #cbd5e1;">${escapeHtml(t.avSummary || "—")}</td></tr>
@@ -3693,7 +3695,7 @@
             </table>
 
             <!-- 5. Chambers, Function & Thoracic Aorta -->
-            <div style="font-size:11px;font-weight:800;color:#ffffff;background:#1f3864;padding:3.5px 8px;letter-spacing:0.3px;">5. VENTRICULAR FUNCTION, PERICARDIUM &amp; THORACIC AORTA</div>
+            <div style="font-size:11px;font-weight:800;color:#0f3557;background:#e6eff7;padding:3.5px 8px;letter-spacing:0.3px;border:1px solid #0f3557;border-left:4px solid #0f3557;">5. VENTRICULAR FUNCTION, PERICARDIUM &amp; THORACIC AORTA</div>
             <table style="width:100%;border-collapse:collapse;font-size:10.5px;margin-bottom:10px;">
               <tr><td style="width:28%;padding:4.5px 7px;border:1px solid #cbd5e1;font-weight:700;background:#f8fafc;">Chambers &amp; Pericardium</td><td style="padding:4.5px 7px;border:1px solid #cbd5e1;">${escapeHtml(t.chambersFunc || "—")}</td></tr>
               <tr><td style="padding:4.5px 7px;border:1px solid #cbd5e1;font-weight:700;background:#f8fafc;">Thoracic Aorta Dimensions</td><td style="padding:4.5px 7px;border:1px solid #cbd5e1;">${escapeHtml(t.aortaDims || "—")}</td></tr>
@@ -3927,7 +3929,7 @@
               <tr>
                 <!-- Left Column: Quantitative Measurements -->
                 <td style="width:39%;vertical-align:top;padding-right:6px;">
-                  <div style="background:#0f3557;color:#ffffff;font-size:7.6pt;font-weight:800;padding:3px 6px;letter-spacing:0.3px;border:1px solid #0f3557;">1. QUANTITATIVE MEASUREMENTS</div>
+                  <div style="background:#e6eff7;color:#0f3557;font-size:7.6pt;font-weight:800;padding:3px 6px;letter-spacing:0.3px;border:1px solid #0f3557;border-left:4px solid #0f3557;">1. QUANTITATIVE MEASUREMENTS</div>
                   <table style="width:100%;border-collapse:collapse;font-size:7.6pt;border:1px solid #334155;">
                     <tr style="background:#e2e8f0;font-weight:700;color:#0f172a;">
                       <td style="padding:2.5px 4.5px;border:1px solid #94a3b8;width:44%;">Parameter</td>
@@ -3946,7 +3948,7 @@
 
                 <!-- Right Column: Structured 2D & Doppler Findings -->
                 <td style="width:61%;vertical-align:top;padding-left:2px;">
-                  <div style="background:#0b6e99;color:#ffffff;font-size:7.6pt;font-weight:800;padding:3px 6px;letter-spacing:0.3px;border:1px solid #0f3557;">2. 2D MORPHOLOGY &amp; DOPPLER ASSESSMENT</div>
+                  <div style="background:#e6f3f8;color:#0f3557;font-size:7.6pt;font-weight:800;padding:3px 6px;letter-spacing:0.3px;border:1px solid #0f3557;border-left:4px solid #0b6e99;">2. 2D MORPHOLOGY &amp; DOPPLER ASSESSMENT</div>
                   <table style="width:100%;border-collapse:collapse;font-size:7.5pt;border:1px solid #334155;margin-bottom:5px;">
                     ${findRows.map((r, i) => `
                       <tr style="background:${i % 2 === 1 ? "#f8fafc" : "#ffffff"};">
@@ -3955,7 +3957,7 @@
                       </tr>`).join("")}
                   </table>
 
-                  <div style="background:#0f3557;color:#ffffff;font-size:7.4pt;font-weight:800;padding:2.5px 6px;letter-spacing:0.3px;border:1px solid #0f3557;">VALVE DOPPLER VELOCITIES &amp; GRADIENTS</div>
+                  <div style="background:#e6eff7;color:#0f3557;font-size:7.4pt;font-weight:800;padding:2.5px 6px;letter-spacing:0.3px;border:1px solid #0f3557;border-left:4px solid #0f3557;">VALVE DOPPLER VELOCITIES &amp; GRADIENTS</div>
                   <table style="width:100%;border-collapse:collapse;font-size:7.3pt;border:1px solid #334155;">
                     <tr style="background:#e2e8f0;font-weight:700;color:#0f172a;">
                       <td style="padding:2.2px 4.5px;border:1px solid #94a3b8;width:24%;">Valve</td>
@@ -3978,7 +3980,7 @@
             </table>
 
             <!-- Section 3: Interpretive Conclusion & Recommendations -->
-            <div style="background:#0f3557;color:#ffffff;font-size:7.8pt;font-weight:800;padding:3px 7px;letter-spacing:0.3px;border:1px solid #0f3557;">3. INTERPRETIVE SUMMARY &amp; CONCLUSION</div>
+            <div style="background:#e6eff7;color:#0f3557;font-size:7.8pt;font-weight:800;padding:3px 7px;letter-spacing:0.3px;border:1px solid #0f3557;border-left:4px solid #0f3557;">3. INTERPRETIVE SUMMARY &amp; CONCLUSION</div>
             <div style="border:1px solid #334155;border-top:none;border-left:3.5px solid #0f3557;background:#f8fafc;padding:6px 9px;min-height:92px;">
               ${state.current.conclusionTitle ? `<div style="font-size:8.6pt;font-weight:800;color:#0f3557;text-decoration:underline;margin-bottom:3px;">${escapeHtml(state.current.conclusionTitle)}</div>` : ""}
               <ul style="margin:0;padding-left:15px;font-size:8.1pt;line-height:1.35;color:#0f172a;">
@@ -4611,6 +4613,17 @@
         return;
       }
 
+      if (window.EchoAndroid && typeof window.EchoAndroid.saveFileToDownloads === "function") {
+        if (prev) prev.textContent = `Downloads / EchoReport_Studio / ${parts.monthFolder} / ${parts.dateFolder} / ${parts.baseFilename}.(doc|pdf)`;
+        if (settingsPath) settingsPath.textContent = `Reports & Backups: Internal Storage / Downloads / EchoReport_Studio / YYYY-MM Month / YYYY-MM-DD · Storage: Android App Storage`;
+        const pickBtn = document.getElementById("btn-settings-pick-folder");
+        const resetBtn = document.getElementById("btn-settings-reset-folder");
+        if (pickBtn) pickBtn.innerHTML = `<i data-lucide="folder-open" class="w-3.5 h-3.5"></i> Open Downloads Folder`;
+        if (resetBtn) resetBtn.classList.add("hidden");
+        if (status) status.textContent = "Android Native Mode: Files save directly to Downloads / EchoReport_Studio.";
+        if (window.lucide && window.lucide.createIcons) { try { window.lucide.createIcons(); } catch(e){} }
+        return;
+      }
       if (prev) prev.textContent = `${baseDirHandle ? baseDirHandle.name + " / " : ""}${parts.rootFolder} / ${parts.monthFolder} / ${parts.dateFolder} / ${parts.baseFilename}.(doc|pdf)`;
       if (settingsPath) settingsPath.textContent = baseDirHandle
         ? `Reports: ${baseDirHandle.name} / Echo Reports / YYYY-MM Month / YYYY-MM-DD · Storage: Browser LocalStorage`
@@ -4627,6 +4640,11 @@
     }
 
     async function pickBaseFolder() {
+      if (window.EchoAndroid && typeof window.EchoAndroid.openDownloadsFolder === "function") {
+        window.EchoAndroid.openDownloadsFolder();
+        showToast("Opening Downloads / EchoReport_Studio...");
+        return true;
+      }
       // Native Windows Electron dialog
       if (window.electronAPI && typeof window.electronAPI.chooseReportsFolder === "function") {
         try {
@@ -4735,6 +4753,25 @@
         } catch (err) {
           baseDirHandle = null;
         }
+      }
+
+      // 2b. Android Native MediaStore Downloads Bridge
+      if (window.EchoAndroid && typeof window.EchoAndroid.saveFileToDownloads === "function") {
+        try {
+          const b64 = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(String(reader.result || "").split(",")[1] || "");
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+          });
+          const subDir = `${parts.monthFolder}/${parts.dateFolder}`;
+          const resStr = window.EchoAndroid.saveFileToDownloads(filename, blob.type || "application/octet-stream", b64, subDir);
+          const res = JSON.parse(resStr || "{}");
+          if (res.ok) {
+            showToast(`Saved to ${res.path}`);
+            return true;
+          }
+        } catch (err) {}
       }
 
       // 3. Universal Browser Download Fallback
@@ -5814,7 +5851,41 @@
           table { border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
           td, th { margin-top: 0pt; margin-bottom: 0pt; mso-para-margin: 0in; mso-margin-top-alt: 0pt; mso-margin-bottom-alt: 0pt; }
         </style></head>
-        <body><div class="Section1">${bodyHtml}</div></body></html>`;
+        <body><div class="Section1">${bodyHtml}</div>
+  <!-- ANDROID-SAFE JSON BACKUP / RESTORE MODAL -->
+  <div id="modal-json-backup" class="no-print hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full border border-slate-200 overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="refresh-cw" class="w-4 h-4 text-teal-400"></i>
+          <h3 class="text-sm sm:text-base font-bold">JSON Backup &amp; Restore (Android / Offline Safe)</h3>
+        </div>
+        <button id="btn-close-json-modal" type="button" class="text-slate-400 hover:text-white text-lg leading-none px-2">&times;</button>
+      </div>
+      <div class="p-4 sm:p-5 space-y-3">
+        <p id="json-modal-status" class="text-xs text-slate-600">Copy or share your JSON backup below, or paste a previous backup JSON and tap Restore.</p>
+        <textarea id="json-backup-textarea" rows="10" class="w-full font-mono text-[11px] bg-slate-50 border border-slate-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-teal-500" spellcheck="false"></textarea>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-copy-json-text" type="button" class="inline-flex items-center gap-1.5 bg-teal-600 hover:bg-teal-500 text-white text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg transition">
+              <i data-lucide="copy" class="w-4 h-4"></i> Copy JSON
+            </button>
+            <button id="btn-share-json-text" type="button" class="inline-flex items-center gap-1.5 bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg transition">
+              <i data-lucide="share-2" class="w-4 h-4"></i> Share Backup
+            </button>
+            <button id="btn-download-json-file" type="button" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg transition">
+              <i data-lucide="download" class="w-4 h-4"></i> Download File
+            </button>
+          </div>
+          <button id="btn-restore-json-text" type="button" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg transition">
+            <i data-lucide="upload" class="w-4 h-4"></i> Restore Pasted JSON
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body></html>`;
       return new Blob(["\ufeff", fullWordHtml], { type: "application/msword" });
     }
 
@@ -5863,7 +5934,15 @@
         const { jsPDF } = window.jspdf;
         const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
         for (let i = 0; i < sheets.length; i++) {
-          const canvas = await window.html2canvas(sheets[i], { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
+          const _h2cFix = document.createElement("style");
+          _h2cFix.textContent = "img { display: inline-block !important; }";
+          document.head.appendChild(_h2cFix);
+          let canvas;
+          try {
+            canvas = await window.html2canvas(sheets[i], { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
+          } finally {
+            _h2cFix.remove();
+          }
           const imgData = canvas.toDataURL("image/jpeg", 0.95);
           if (i > 0) pdf.addPage();
           pdf.addImage(imgData, "JPEG", 0, 0, 210, 297);
@@ -5930,35 +6009,133 @@
       document.getElementById("modal-generate-doc").classList.remove("hidden");
     }
 
-    function exportJsonBackup() {
+    function buildBackupJsonString() {
       const payload = { app: "EchoReport Studio", version: 2, exportedAt: new Date().toISOString(), customTemplates: state.customTemplates, savedReports: state.savedReports };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      return JSON.stringify(payload, null, 2);
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function triggerJsonBlobDownload(jsonStr) {
+      const filename = `EchoReport_Backup_${new Date().toISOString().slice(0,10)}.json`;
+      if (window.EchoAndroid && typeof window.EchoAndroid.saveFileToDownloads === "function") {
+        try {
+          const res = JSON.parse(window.EchoAndroid.saveFileToDownloads(filename, "application/json", utf8ToBase64(jsonStr), "Backups") || "{}");
+          if (res.ok) { showToast(`Saved to ${res.path}`); return true; }
+        } catch(e) {}
+      }
+      const blob = new Blob([jsonStr], { type: "application/json" });
       const url = URL.createObjectURL(blob), a = document.createElement("a");
-      a.href = url; a.download = `EchoReport_Backup_${new Date().toISOString().slice(0,10)}.json`;
-      document.body.appendChild(a); a.click(); setTimeout(() => { try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch(e){} }, 15000);
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch(e){} }, 15000);
+      return true;
+    }
+
+    function openJsonBackupModal(prefillJson) {
+      const modal = document.getElementById("modal-json-backup");
+      const ta = document.getElementById("json-backup-textarea");
+      const status = document.getElementById("json-modal-status");
+      if (!modal || !ta) return;
+      ta.value = prefillJson !== undefined ? prefillJson : buildBackupJsonString();
+      if (status) {
+        status.textContent = `Ready: ${state.savedReports.length} saved report(s) and ${state.customTemplates.length} custom template(s). Tap Copy JSON or Share Backup to save safely on Android, or paste a backup and tap Restore.`;
+      }
+      modal.classList.remove("hidden");
+    }
+
+    async function copyJsonBackupText() {
+      const ta = document.getElementById("json-backup-textarea");
+      const text = ta ? ta.value : buildBackupJsonString();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          showToast("Backup JSON copied to clipboard.");
+          return;
+        }
+      } catch(e) {}
+      if (ta) {
+        ta.focus(); ta.select();
+        try { document.execCommand("copy"); showToast("Backup JSON copied to clipboard."); return; } catch(e) {}
+      }
+      showToast("Select all text in the box and copy.");
+    }
+
+    async function shareJsonBackupText() {
+      const ta = document.getElementById("json-backup-textarea");
+      const jsonStr = ta && ta.value.trim() ? ta.value : buildBackupJsonString();
+      const filename = `EchoReport_Backup_${new Date().toISOString().slice(0,10)}.json`;
+      if (window.EchoAndroid && typeof window.EchoAndroid.shareFile === "function") {
+        try {
+          const res = JSON.parse(window.EchoAndroid.shareFile(filename, "application/json", utf8ToBase64(jsonStr)) || "{}");
+          if (res.ok) { showToast("Opening Android Share sheet..."); return; }
+        } catch(e) {}
+      }
+      if (navigator.share) {
+        try {
+          const file = new File([jsonStr], filename, { type: "application/json" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ title: "EchoReport Studio Backup", files: [file] });
+            showToast("Backup shared.");
+            return;
+          }
+        } catch(e) { if (e && e.name === "AbortError") return; }
+        try {
+          await navigator.share({ title: filename, text: jsonStr });
+          showToast("Backup shared.");
+          return;
+        } catch(e) { if (e && e.name === "AbortError") return; }
+      }
+      await copyJsonBackupText();
+    }
+
+    async function exportJsonBackup() {
+      const jsonStr = buildBackupJsonString();
+      const filename = `EchoReport_Backup_${new Date().toISOString().slice(0,10)}.json`;
+      if (window.EchoAndroid && typeof window.EchoAndroid.saveFileToDownloads === "function") {
+        try {
+          const res = JSON.parse(window.EchoAndroid.saveFileToDownloads(filename, "application/json", utf8ToBase64(jsonStr), "Backups") || "{}");
+          if (res.ok) { showToast(`Saved to ${res.path}`); return; }
+        } catch(e) {}
+      }
+      const isAndroidWv = /Android/i.test(navigator.userAgent || "") || !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+      if (isAndroidWv) {
+        openJsonBackupModal(jsonStr);
+        showToast("Use Copy JSON or Share Backup to save on Android.");
+        return;
+      }
+      triggerJsonBlobDownload(jsonStr);
       showToast("JSON backup exported.");
+    }
+
+    function importJsonString(rawText) {
+      try {
+        const parsed = JSON.parse(rawText);
+        let tCount = 0, rCount = 0;
+        if (Array.isArray(parsed.customTemplates)) {
+          const ids = new Set(state.customTemplates.map(t => t.id));
+          parsed.customTemplates.forEach(t => { if (t && t.id && !ids.has(t.id)) { state.customTemplates.push({ ...t, builtin: false }); tCount++; } });
+          saveTemplatesStorage();
+        }
+        if (Array.isArray(parsed.savedReports)) {
+          const ids = new Set(state.savedReports.map(r => r.id));
+          parsed.savedReports.forEach(r => { if (r && r.id && !ids.has(r.id)) { state.savedReports.push(r); rCount++; } });
+          saveReportsStorage();
+        }
+        renderQuickTemplateDropdown(); renderTemplateCards(); renderSavedReports();
+        showToast(`Imported ${tCount} template(s) and ${rCount} report(s).`);
+        return true;
+      } catch(e) { showToast("Invalid JSON backup data."); return false; }
     }
 
     function importJsonBackup(file) {
       const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          let tCount = 0, rCount = 0;
-          if (Array.isArray(parsed.customTemplates)) {
-            const ids = new Set(state.customTemplates.map(t => t.id));
-            parsed.customTemplates.forEach(t => { if (t && t.id && !ids.has(t.id)) { state.customTemplates.push({ ...t, builtin: false }); tCount++; } });
-            saveTemplatesStorage();
-          }
-          if (Array.isArray(parsed.savedReports)) {
-            const ids = new Set(state.savedReports.map(r => r.id));
-            parsed.savedReports.forEach(r => { if (r && r.id && !ids.has(r.id)) { state.savedReports.push(r); rCount++; } });
-            saveReportsStorage();
-          }
-          renderQuickTemplateDropdown(); renderTemplateCards(); renderSavedReports();
-          showToast(`Imported ${tCount} template(s) and ${rCount} report(s).`);
-        } catch(e) { showToast("Invalid JSON backup file."); }
-      };
+      reader.onload = () => { importJsonString(reader.result); };
       reader.readAsText(file);
     }
 
@@ -6194,6 +6371,18 @@
       document.getElementById("tpl-category-filter").addEventListener("change", renderTemplateCards);
       document.getElementById("report-search").addEventListener("input", renderSavedReports);
       document.getElementById("btn-export-json").addEventListener("click", exportJsonBackup);
+      const btnJsonModal = document.getElementById("btn-json-modal");
+      if (btnJsonModal) btnJsonModal.addEventListener("click", () => openJsonBackupModal());
+      const btnCloseJsonModal = document.getElementById("btn-close-json-modal");
+      if (btnCloseJsonModal) btnCloseJsonModal.addEventListener("click", () => document.getElementById("modal-json-backup").classList.add("hidden"));
+      const btnCopyJson = document.getElementById("btn-copy-json-text");
+      if (btnCopyJson) btnCopyJson.addEventListener("click", copyJsonBackupText);
+      const btnShareJson = document.getElementById("btn-share-json-text");
+      if (btnShareJson) btnShareJson.addEventListener("click", shareJsonBackupText);
+      const btnDlJson = document.getElementById("btn-download-json-file");
+      if (btnDlJson) btnDlJson.addEventListener("click", () => { triggerJsonBlobDownload(document.getElementById("json-backup-textarea").value || buildBackupJsonString()); showToast("JSON download triggered."); });
+      const btnRestoreJson = document.getElementById("btn-restore-json-text");
+      if (btnRestoreJson) btnRestoreJson.addEventListener("click", () => { if (importJsonString(document.getElementById("json-backup-textarea").value)) document.getElementById("modal-json-backup").classList.add("hidden"); });
       document.getElementById("input-import-json").addEventListener("change", e => { if (e.target.files && e.target.files[0]) { importJsonBackup(e.target.files[0]); e.target.value = ""; } });
       if (window.lucide) lucide.createIcons();
     }

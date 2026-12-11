@@ -8,5 +8,10 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^6.2.0"
+  },
+  "scripts": {
+    "setup:android": "npx cap add android && npx cap sync android && node configure-android.js",
+    "sync": "npx cap sync android && node configure-android.js",
+    "configure": "node configure-android.js"
   }
 }

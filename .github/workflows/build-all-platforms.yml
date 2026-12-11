@@ -64,77 +64,9 @@ jobs:
           rm -rf android && npx cap add android
           npx cap sync android
 
-      - name: Apply EchoReport Studio Launcher Icons
+      - name: Apply Icons, Native Android Bridge & Persistent Keystore
         working-directory: android-modern
-        run: |
-          python3 -m pip install --quiet Pillow
-          python3 - << 'PYEOF'
-          import os, glob
-          from PIL import Image
-
-          src = Image.open("icon-512.png").convert("RGBA")
-          res_dir = "android/app/src/main/res"
-
-          # Remove Capacitor default vector foregrounds that override PNGs on Android 8+
-          for pat in [
-              os.path.join(res_dir, "drawable*", "*ic_launcher_foreground*"),
-              os.path.join(res_dir, "drawable*", "ic_launcher_background.xml"),
-          ]:
-              for f in glob.glob(pat):
-                  os.remove(f)
-
-          # 1. Legacy & round icons (Android 5-7 + fallback)
-          legacy_sizes = {
-              "mipmap-mdpi": 48,
-              "mipmap-hdpi": 72,
-              "mipmap-xhdpi": 96,
-              "mipmap-xxhdpi": 144,
-              "mipmap-xxxhdpi": 192,
-          }
-          for folder, sz in legacy_sizes.items():
-              out_dir = os.path.join(res_dir, folder)
-              os.makedirs(out_dir, exist_ok=True)
-              resized = src.resize((sz, sz), Image.LANCZOS)
-              resized.save(os.path.join(out_dir, "ic_launcher.png"))
-              resized.save(os.path.join(out_dir, "ic_launcher_round.png"))
-
-          # 2. Adaptive icon foregrounds (108dp canvas with logo centered in 68% safe zone)
-          fg_sizes = {
-              "mipmap-mdpi": 108,
-              "mipmap-hdpi": 162,
-              "mipmap-xhdpi": 216,
-              "mipmap-xxhdpi": 324,
-              "mipmap-xxxhdpi": 432,
-          }
-          for folder, canvas_sz in fg_sizes.items():
-              out_dir = os.path.join(res_dir, folder)
-              os.makedirs(out_dir, exist_ok=True)
-              inner_sz = int(canvas_sz * 0.68)
-              canvas = Image.new("RGBA", (canvas_sz, canvas_sz), (0, 0, 0, 0))
-              logo = src.resize((inner_sz, inner_sz), Image.LANCZOS)
-              offset = (canvas_sz - inner_sz) // 2
-              canvas.paste(logo, (offset, offset), logo)
-              canvas.save(os.path.join(out_dir, "ic_launcher_foreground.png"))
-
-          # 3. Solid navy background color + Adaptive Icon XMLs for Android 8+
-          vals_dir = os.path.join(res_dir, "values")
-          os.makedirs(vals_dir, exist_ok=True)
-          with open(os.path.join(vals_dir, "ic_launcher_background.xml"), "w") as f:
-              f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0B2538</color>\n</resources>\n')
-
-          anydpi_dir = os.path.join(res_dir, "mipmap-anydpi-v26")
-          os.makedirs(anydpi_dir, exist_ok=True)
-          adaptive_xml = (
-              '<?xml version="1.0" encoding="utf-8"?>\n'
-              '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
-              '    <background android:drawable="@color/ic_launcher_background"/>\n'
-              '    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n'
-              '</adaptive-icon>\n'
-          )
-          for xml_name in ("ic_launcher.xml", "ic_launcher_round.xml"):
-              with open(os.path.join(anydpi_dir, xml_name), "w") as f:
-                  f.write(adaptive_xml)
-          PYEOF
+        run: node configure-android.js
 
       - name: Build Installable APK (Gradle)
         working-directory: android-modern/android
@@ -181,77 +113,9 @@ jobs:
           sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 22/g' android/variables.gradle || true
           npx cap sync android
 
-      - name: Apply EchoReport Studio Launcher Icons
+      - name: Apply Icons, Native Android Bridge & Persistent Keystore
         working-directory: android-legacy
-        run: |
-          python3 -m pip install --quiet Pillow
-          python3 - << 'PYEOF'
-          import os, glob
-          from PIL import Image
-
-          src = Image.open("icon-512.png").convert("RGBA")
-          res_dir = "android/app/src/main/res"
-
-          # Remove Capacitor default vector foregrounds that override PNGs on Android 8+
-          for pat in [
-              os.path.join(res_dir, "drawable*", "*ic_launcher_foreground*"),
-              os.path.join(res_dir, "drawable*", "ic_launcher_background.xml"),
-          ]:
-              for f in glob.glob(pat):
-                  os.remove(f)
-
-          # 1. Legacy & round icons (Android 5-7 + fallback)
-          legacy_sizes = {
-              "mipmap-mdpi": 48,
-              "mipmap-hdpi": 72,
-              "mipmap-xhdpi": 96,
-              "mipmap-xxhdpi": 144,
-              "mipmap-xxxhdpi": 192,
-          }
-          for folder, sz in legacy_sizes.items():
-              out_dir = os.path.join(res_dir, folder)
-              os.makedirs(out_dir, exist_ok=True)
-              resized = src.resize((sz, sz), Image.LANCZOS)
-              resized.save(os.path.join(out_dir, "ic_launcher.png"))
-              resized.save(os.path.join(out_dir, "ic_launcher_round.png"))
-
-          # 2. Adaptive icon foregrounds (108dp canvas with logo centered in 68% safe zone)
-          fg_sizes = {
-              "mipmap-mdpi": 108,
-              "mipmap-hdpi": 162,
-              "mipmap-xhdpi": 216,
-              "mipmap-xxhdpi": 324,
-              "mipmap-xxxhdpi": 432,
-          }
-          for folder, canvas_sz in fg_sizes.items():
-              out_dir = os.path.join(res_dir, folder)
-              os.makedirs(out_dir, exist_ok=True)
-              inner_sz = int(canvas_sz * 0.68)
-              canvas = Image.new("RGBA", (canvas_sz, canvas_sz), (0, 0, 0, 0))
-              logo = src.resize((inner_sz, inner_sz), Image.LANCZOS)
-              offset = (canvas_sz - inner_sz) // 2
-              canvas.paste(logo, (offset, offset), logo)
-              canvas.save(os.path.join(out_dir, "ic_launcher_foreground.png"))
-
-          # 3. Solid navy background color + Adaptive Icon XMLs for Android 8+
-          vals_dir = os.path.join(res_dir, "values")
-          os.makedirs(vals_dir, exist_ok=True)
-          with open(os.path.join(vals_dir, "ic_launcher_background.xml"), "w") as f:
-              f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0B2538</color>\n</resources>\n')
-
-          anydpi_dir = os.path.join(res_dir, "mipmap-anydpi-v26")
-          os.makedirs(anydpi_dir, exist_ok=True)
-          adaptive_xml = (
-              '<?xml version="1.0" encoding="utf-8"?>\n'
-              '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
-              '    <background android:drawable="@color/ic_launcher_background"/>\n'
-              '    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n'
-              '</adaptive-icon>\n'
-          )
-          for xml_name in ("ic_launcher.xml", "ic_launcher_round.xml"):
-              with open(os.path.join(anydpi_dir, xml_name), "w") as f:
-                  f.write(adaptive_xml)
-          PYEOF
+        run: node configure-android.js
 
       - name: Build Legacy APK (Gradle)
         working-directory: android-legacy/android

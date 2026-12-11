@@ -69,6 +69,7 @@ jobs:
             sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = ${{ matrix.min_sdk }}/g' android/variables.gradle || true
           fi
           npx cap sync android
+          node configure-android.js
           python3 -m pip install --quiet Pillow
           python3 - << 'PYEOF'
           import os
