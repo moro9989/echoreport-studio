@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.png" width="140" alt="EchoReport Studio Logo" />
+  <img src="assets/github_social_preview_1280x640.png" width="1280" alt="EchoReport Studio Logo" />
 </p>
 
 # EchoReport Studio — White-Label Public Edition
